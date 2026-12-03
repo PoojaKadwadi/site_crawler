@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Crawler</title>
+<style>
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#16212c; --muted:#5f6b77; --line:#d6dce2;
+  --accent:#0d6e78; --accent-ink:#ffffff; --ok:#237a4b; --warn:#9a6212; --bad:#b8332a; --row:#f6f8fa;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161c; --panel:#18212a; --ink:#e4e9ee; --muted:#93a0ad; --line:#2a3642;
+  --accent:#3fb6c2; --accent-ink:#07222a; --ok:#5ccf8f; --warn:#e3a94f; --bad:#ff7a6e; --row:#1d2731;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:22px;font-weight:650;margin:0 0 2px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.urlrow{display:flex;gap:10px;flex-wrap:wrap}
+.urlrow input{flex:1 1 360px;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button{font:inherit;font-weight:600;padding:11px 20px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+.go{background:var(--accent);color:var(--accent-ink)}
+.stop{background:transparent;color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 18px;margin-top:12px}
+.opts label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:13px}
+.opts input[type=number]{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+.opts .check{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+.status{display:flex;flex-wrap:wrap;gap:8px 28px;margin:22px 0 12px;align-items:baseline}
+.big{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.stat{color:var(--muted);font-variant-numeric:tabular-nums}
+.stat b{color:var(--ink);font-weight:600}
+.stat.bad b{color:var(--bad)}
+.state{margin-left:auto;font-weight:600;color:var(--muted)}
+.state.running{color:var(--accent)}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tabs button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:6px 12px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools input{flex:1 1 220px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit}
+.dl{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.dl a{color:var(--accent);text-decoration:none;font-size:13px;padding:6px 8px;border-radius:6px}
+.dl a:hover{background:var(--row)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.u{max-width:520px;word-break:break-all}
+td.u a{color:var(--ink);text-decoration:none}
+td.u a:hover{text-decoration:underline}
+td.u small{display:block;color:var(--muted)}
+td.t{max-width:300px;color:var(--muted)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.code{font-weight:700;font-variant-numeric:tabular-nums}
+.c2{color:var(--ok)} .c3{color:var(--warn)} .c4,.c5,.cx{color:var(--bad)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.log{margin-top:18px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);white-space:pre-wrap;max-height:160px;overflow:auto}
+.err{color:var(--bad);margin-top:10px;min-height:1em}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Site Crawler</h1>
+  <p class="sub">Paste a website address. Every page on that site gets visited and checked.</p>
+
+  <section class="panel">
+    <form id="f" class="urlrow" autocomplete="off">
+      <input id="url" type="text" placeholder="https://example.com" aria-label="Website URL" required>
+      <button class="go" id="go" type="submit">Crawl site</button>
+      <button class="stop" id="stop" type="button" disabled>Stop</button>
+    </form>
+    <div class="err" id="err" role="alert"></div>
+    <details>
+      <summary>Crawl settings</summary>
+      <div class="opts">
+        <label>Max pages<input id="max_pages" type="number" min="1" value="10000"></label>
+        <label>Max link depth<input id="max_depth" type="number" min="0" value="50"></label>
+        <label>Parallel requests<input id="workers" type="number" min="1" max="64" value="8"></label>
+        <label>Delay per request (s)<input id="delay" type="number" min="0" step="0.1" value="0"></label>
+        <label class="check"><input id="respect_robots" type="checkbox" checked>Obey robots.txt</label>
+        <label class="check"><input id="use_sitemaps" type="checkbox" checked>Use sitemaps</label>
+        <label class="check"><input id="include_subdomains" type="checkbox">Include subdomains</label>
+        <label class="check"><input id="stay_under_path" type="checkbox">Only under this path</label>
+        <label class="check"><input id="check_external" type="checkbox">Check external links</label>
+      </div>
+    </details>
+  </section>
+
+  <div class="status" aria-live="polite">
+    <div><span class="big" id="s_crawled">0</span> <span class="stat">pages crawled</span></div>
+    <div class="stat"><b id="s_queued">0</b> queued</div>
+    <div class="stat"><b id="s_ok">0</b> ok</div>
+    <div class="stat"><b id="s_red">0</b> redirected</div>
+    <div class="stat bad"><b id="s_broken">0</b> broken</div>
+    <div class="stat"><b id="s_ext">0</b> external links</div>
+    <div class="stat"><b id="s_time">0s</b></div>
+    <div class="state" id="s_state">Ready</div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+
+  <div class="tools">
+    <div class="tabs" role="group" aria-label="Filter">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="broken" aria-pressed="false">Broken</button>
+      <button data-f="redirect" aria-pressed="false">Redirects</button>
+    </div>
+    <input id="q" type="search" placeholder="Filter by URL or title" aria-label="Filter by URL or title">
+    <div class="dl">
+      <a href="/api/export/pages.csv">pages.csv</a>
+      <a href="/api/export/broken_links.csv">broken_links.csv</a>
+      <a href="/api/export/external_links.csv">external_links.csv</a>
+      <a href="/api/export/pages.json">pages.json</a>
+    </div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Status</th><th>URL</th><th>Title</th><th style="text-align:right">Depth</th><th style="text-align:right">ms</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty">Enter a URL above to start.</div>
+  </div>
+  <div class="log" id="log"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const MAX_ROWS = 3000;
+let pages = [], since = 0, logSince = 0, filter = "all", query = "", timer = null, shown = 0;
+
+function matches(p){
+  if (filter === "broken" && !(p.status === null || p.status >= 400)) return false;
+  if (filter === "redirect" && !p.final_url) return false;
+  if (query && !(p.url.toLowerCase().includes(query) || (p.title||"").toLowerCase().includes(query))) return false;
+  return true;
+}
+function rowFor(p){
+  const tr = document.createElement("tr");
+  const st = document.createElement("td");
+  const code = document.createElement("span");
+  code.className = "code " + (p.status ? "c" + String(p.status)[0] : "cx");
+  code.textContent = p.status || "ERR";
+  st.appendChild(code);
+  const u = document.createElement("td"); u.className = "u";
+  const a = document.createElement("a"); a.href = p.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = p.url;
+  u.appendChild(a);
+  const extra = p.error || (p.final_url ? "redirects to " + p.final_url : "") || p.note;
+  if (extra){ const s = document.createElement("small"); s.textContent = extra; u.appendChild(s); }
+  const t = document.createElement("td"); t.className = "t"; t.textContent = p.title || "";
+  const d = document.createElement("td"); d.className = "n"; d.textContent = p.depth;
+  const ms = document.createElement("td"); ms.className = "n"; ms.textContent = p.response_ms;
+  tr.append(st, u, t, d, ms);
+  return tr;
+}
+function render(){
+  const body = $("rows"); body.textContent = ""; shown = 0;
+  const frag = document.createDocumentFragment();
+  for (const p of pages){ if (shown >= MAX_ROWS) break; if (matches(p)){ frag.appendChild(rowFor(p)); shown++; } }
+  body.appendChild(frag); updateEmpty();
+}
+function appendNew(list){
+  const frag = document.createDocumentFragment();
+  for (const p of list){ if (shown >= MAX_ROWS) break; if (matches(p)){ frag.appendChild(rowFor(p)); shown++; } }
+  $("rows").appendChild(frag); updateEmpty();
+}
+function updateEmpty(){
+  const e = $("empty");
+  if (!pages.length){ e.style.display = ""; return; }
+  if (!shown){ e.style.display = ""; e.textContent = "No pages match this filter."; return; }
+  if (shown >= MAX_ROWS){ e.style.display = ""; e.textContent = `Showing the first ${MAX_ROWS} matches. Download pages.csv for everything.`; return; }
+  e.style.display = "none";
+}
+function setStats(s){
+  $("s_crawled").textContent = s.crawled ?? 0;
+  $("s_queued").textContent = s.queued ?? 0;
+  $("s_ok").textContent = s.ok ?? 0;
+  $("s_red").textContent = s.redirected ?? 0;
+  $("s_broken").textContent = s.broken ?? 0;
+  $("s_ext").textContent = s.external_links ?? 0;
+  $("s_time").textContent = (s.elapsed_s ?? 0) + "s";
+  const labels = {idle:"Ready", running:"Crawling…", stopping:"Stopping…", done:"Done", stopped:"Stopped"};
+  const st = $("s_state"); st.textContent = labels[s.state] || s.state; st.className = "state " + s.state;
+  const total = (s.crawled||0) + (s.queued||0);
+  $("bar").style.width = total ? Math.min(100, 100 * (s.crawled||0) / total) + "%" : "0";
+  const busy = s.state === "running" || s.state === "stopping";
+  $("go").disabled = busy; $("stop").disabled = s.state !== "running";
+}
+async function poll(){
+  try{
+    const r = await fetch(`/api/status?since=${since}&log_since=${logSince}`);
+    const data = await r.json();
+    if (data.pages && data.pages.length){ pages.push(...data.pages); since += data.pages.length; appendNew(data.pages); }
+    if (data.logs && data.logs.length){ logSince += data.logs.length; const l = $("log"); l.textContent += data.logs.join("\n") + "\n"; l.scrollTop = l.scrollHeight; }
+    setStats(data.stats || {});
+    if (data.stats && (data.stats.state === "running" || data.stats.state === "stopping")) timer = setTimeout(poll, 700);
+    else timer = null;
+  }catch(e){ timer = setTimeout(poll, 2000); }
+}
+$("f").addEventListener("submit", async e => {
+  e.preventDefault(); $("err").textContent = "";
+  const body = {url: $("url").value.trim()};
+  for (const k of ["max_pages","max_depth","workers","delay"]) body[k] = Number($(k).value);
+  for (const k of ["respect_robots","use_sitemaps","include_subdomains","stay_under_path","check_external"]) body[k] = $(k).checked;
+  const r = await fetch("/api/start", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok){ $("err").textContent = data.error || "Could not start the crawl."; return; }
+  pages = []; since = 0; logSince = 0; $("log").textContent = ""; $("empty").textContent = "Waiting for the first page…"; render();
+  if (timer) clearTimeout(timer); poll();
+});
+$("stop").addEventListener("click", () => fetch("/api/stop", {method:"POST"}));
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  filter = b.dataset.f; render();
+}));
+$("q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+poll();
+</script>
+</body>
+</html>

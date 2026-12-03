@@ -1,0 +1,6 @@
+# Optional: JavaScript rendering. Core features need no packages.
+# pip install -r requirements-optional.txt && playwright install chromium
+playwright>=1.44
+
+# Optional: PDF text and word counts (a basic built-in reader is used otherwise)
+pypdf>=4.0
