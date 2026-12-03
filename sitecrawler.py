@@ -32,6 +32,8 @@ def main():
     ap = argparse.ArgumentParser(description="Website crawler and SEO audit. Run with no URL to open the web app.")
     ap.add_argument("url", nargs="?", help="Website to crawl and audit, e.g. https://example.com")
     ap.add_argument("--port", type=int, default=8765, help="Web app port (default 8765)")
+    ap.add_argument("--host", default="127.0.0.1", help="Address to listen on (default 127.0.0.1; 0.0.0.0 only behind a reverse proxy in server mode)")
+    ap.add_argument("--hash-password", action="store_true", help="Print a password hash for SITECRAWLER_PASSWORD_HASH and exit")
     ap.add_argument("--no-browser", action="store_true", help="Don't open the browser automatically")
     ap.add_argument("--db", default=os.path.join(HERE, "data", "sitecrawler.db"), help="Database file")
     ap.add_argument("--max-pages", type=int, default=5000)
@@ -53,15 +55,30 @@ def main():
     ap.add_argument("--fail-below-score", type=int, metavar="S", help="Exit with code 2 if the overall score is below S (for CI)")
     args = ap.parse_args()
 
+    if args.hash_password:
+        import getpass
+        from seo.auth import hash_password
+        pw = getpass.getpass("New password (12+ characters): ")
+        if len(pw) < 12 or pw != getpass.getpass("Repeat it: "):
+            sys.exit("Passwords must match and be at least 12 characters.")
+        print(hash_password(pw))
+        return
+
+    from seo.auth import ServerMode
+    mode = ServerMode()  # exits with a clear message if server mode is misconfigured
+    if args.host not in ("127.0.0.1", "localhost", "::1") and not mode.enabled:
+        sys.exit("Refusing to listen on a public address without server mode. Set SITECRAWLER_PUBLIC_URL and SITECRAWLER_PASSWORD (see DEPLOY.md).")
+
     db = DB(args.db)
     svc = Service(db)
 
     if not args.url:
-        server = serve(svc, args.port)
+        server = serve(svc, args.port, args.host)
         svc.start_scheduler()
-        url = f"http://127.0.0.1:{args.port}"
-        print(f"SiteCrawler running at {url}  (Ctrl+C to stop)\nData: {os.path.abspath(args.db)}")
-        if not args.no_browser:
+        url = mode.public_url if mode.enabled else f"http://127.0.0.1:{args.port}"
+        print(f"SiteCrawler running at {url}" + (f" (server mode, listening on {args.host}:{args.port}, login required)" if mode.enabled else "")
+              + f"  (Ctrl+C to stop)\nData: {os.path.abspath(args.db)}", flush=True)
+        if not args.no_browser and not mode.enabled:
             threading.Timer(0.8, lambda: webbrowser.open(url)).start()
         try:
             server.serve_forever()

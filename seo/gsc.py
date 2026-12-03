@@ -69,8 +69,14 @@ class SearchConsole:
         cid, secret = (c.get("client_id") or "").strip(), (c.get("client_secret") or "").strip()
         if not cid.endswith(".apps.googleusercontent.com") or not secret:
             raise GSCError("The JSON needs a client_id ending in .apps.googleusercontent.com and a client_secret.")
-        if "web" in data:
-            raise GSCError("This is a 'Web application' client. Create a 'Desktop app' OAuth client instead.")
+        server = bool(getattr(self, "server_redirect", None))
+        if "web" in data and not server:
+            raise GSCError("This is a 'Web application' client. On your own computer, create a 'Desktop app' OAuth client instead.")
+        if "installed" in data and server:
+            raise GSCError("On a server, create a 'Web application' OAuth client with this authorised redirect URI: " + self.server_redirect)
+        if "web" in data and server and data["web"].get("redirect_uris") and self.server_redirect not in data["web"]["redirect_uris"]:
+            raise GSCError("Add this exact authorised redirect URI to the Web application client in Google Cloud, then download the JSON again: "
+                           + self.server_redirect)
         self.db.set_setting("gsc_client", {"client_id": cid, "client_secret": secret})
         return self.status()
 
@@ -84,7 +90,8 @@ class SearchConsole:
         return {"client_configured": bool(client), "connected": bool(tok.get("refresh_token")),
                 "client_id_hint": (client or {}).get("client_id", "")[:12] + "…" if client else None,
                 "connected_at": tok.get("connected_at"),
-                "features": {f: sc in granted for f, sc in FEATURE_SCOPES.items()}}
+                "features": {f: sc in granted for f, sc in FEATURE_SCOPES.items()},
+                "server_redirect": getattr(self, "server_redirect", None)}
 
     def require(self, feature):
         st = self.status()

@@ -1,0 +1,27 @@
+# SiteCrawler's database: Google sign-in tokens, client secret, saved passwords, crawl data. Never commit.
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Downloaded tools (Lighthouse, axe-core, word list): reinstalled from Settings/PageSpeed
+tools/
+node_modules/
+
+# Server settings with your password
+.env
+
+# Reports and screenshots from CLI audits
+report-*/
+screenshots/
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

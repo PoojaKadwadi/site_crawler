@@ -1,0 +1,19 @@
+# Optional: run SiteCrawler without Docker (Ubuntu). Put the app in /opt/sitecrawler, create the user and the env file, then:
+#   sudo cp deploy/sitecrawler.service /etc/systemd/system/ && sudo systemctl enable --now sitecrawler
+# /etc/sitecrawler.env must contain SITECRAWLER_PUBLIC_URL=https://seo.yourdomain.com and SITECRAWLER_PASSWORD=... (chmod 600)
+[Unit]
+Description=SiteCrawler SEO audit tool
+After=network-online.target
+
+[Service]
+User=sitecrawler
+WorkingDirectory=/opt/sitecrawler
+EnvironmentFile=/etc/sitecrawler.env
+ExecStart=/usr/bin/python3 sitecrawler.py --host 127.0.0.1 --port 8765 --no-browser --db /var/lib/sitecrawler/sitecrawler.db
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/sitecrawler /opt/sitecrawler/tools
+
+[Install]
+WantedBy=multi-user.target

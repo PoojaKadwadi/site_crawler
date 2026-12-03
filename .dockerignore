@@ -1,0 +1,7 @@
+data/
+tools/
+**/__pycache__/
+report-*/
+.env
+*.db
+*.zip

@@ -932,5 +932,34 @@ The final part of the review. 10 checks were added; **192 checks** in total.
 * **Live search-result analysis (seo-sxo):** needs scraping Google or a paid data provider.
 * **Lighthouse "Agentic Browsing" score and WebMCP:** not available in the installed local Lighthouse; WebMCP is optional and Chrome-only.
 * **Markdown delivery, ai-catalog.json, A2A/UCP:** only relevant for sites running APIs or agent services.
-#   s i t e _ c r a w l e r  
- 
+
+
+---
+
+# Phase 30: server mode and deployment
+
+SiteCrawler can now run on a server for live testing. See **DEPLOY.md** for step-by-step instructions.
+
+* **Server mode** turns on with `SITECRAWLER_PUBLIC_URL`. It requires a password (12+ characters, or a scrypt hash from `--hash-password`), and every API route needs a login (each one is checked by a test).
+* **Sessions:** HttpOnly, SameSite=Lax and Secure cookies, lasting 7 days. A login screen and a Log out button were added.
+* **Protection:**
+  * failed logins are rate-limited (5 per 15 minutes per address) and slowed;
+  * only your domain is accepted in the Host header;
+  * HSTS over https;
+  * crawling private/internal addresses is locked off, ignoring the local setting;
+  * the app refuses to listen on a public address without server mode.
+* **Google sign-in on a server** uses a *Web application* client with redirect `<your domain>/api/gsc/callback`. The JSON is checked for that exact redirect address.
+* Email reports link to your domain.
+* **Deployment files:**
+  * `Dockerfile`: Python, Playwright Chromium, Node.js with Lighthouse, axe-core and the word list pre-installed; runs as a non-root user; data in `/data`;
+  * `docker-compose.yml` with **Caddy** (automatic HTTPS certificates; only ports 80/443 open);
+  * `.env.example`;
+  * `deploy/sitecrawler.service` for running without Docker.
+
+**Testing:**
+
+* 8 new server-mode tests.
+* A real-browser test of login, a crawl on the server, a second device and logout.
+* The compose file was validated.
+
+The Docker image itself could not be built in the build environment (its network blocks Docker Hub), so the first build happens on your server.

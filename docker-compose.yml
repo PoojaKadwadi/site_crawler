@@ -1,0 +1,33 @@
+# SiteCrawler on a server: Caddy (automatic HTTPS) in front, SiteCrawler behind it, data kept in a volume.
+# 1) copy .env.example to .env and fill it in   2) docker compose up -d --build
+services:
+  sitecrawler:
+    build: .
+    restart: unless-stopped
+    environment:
+      SITECRAWLER_PUBLIC_URL: https://${DOMAIN}
+      SITECRAWLER_PASSWORD: ${SITECRAWLER_PASSWORD:-}
+      SITECRAWLER_PASSWORD_HASH: ${SITECRAWLER_PASSWORD_HASH:-}
+      TZ: ${TZ:-Asia/Kolkata}
+    volumes:
+      - sitecrawler-data:/data
+    expose:
+      - "8765"          # only reachable by Caddy, never published to the internet
+    shm_size: "1gb"     # Chromium needs shared memory for rendering and Lighthouse
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [sitecrawler]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  sitecrawler-data:
+  caddy-data:
+  caddy-config:

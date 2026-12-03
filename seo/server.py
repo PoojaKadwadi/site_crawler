@@ -1,4 +1,4 @@
-"""REST API + static UI server (stdlib). Binds to 127.0.0.1 only.
+"""REST API + static UI server (stdlib). Binds to 127.0.0.1 unless server mode is configured (see seo/auth.py).
 
 Security for a local tool:
   - Host header must be localhost/127.0.0.1 (blocks DNS-rebinding attacks from web pages)
@@ -104,6 +104,11 @@ def make_handler(svc):
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
+            if getattr(self, "_set_cookie", None):
+                self.send_header("Set-Cookie", self._set_cookie)
+                self._set_cookie = None
+            if svc.mode.enabled and svc.mode.secure:
+                self.send_header("Strict-Transport-Security", "max-age=31536000")
             if ctype.startswith("text/html"):
                 self.send_header("Content-Security-Policy",
                                  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
@@ -114,8 +119,7 @@ def make_handler(svc):
             self.wfile.write(data)
 
         def _host_ok(self):
-            host = (self.headers.get("Host") or "").split(":")[0].strip("[]").lower()
-            return host in ("127.0.0.1", "localhost", "::1")
+            return svc.mode.host_ok(self.headers.get("Host"))
 
         def _body(self):
             n = int(self.headers.get("Content-Length") or 0)
@@ -137,6 +141,23 @@ def make_handler(svc):
                 return self._send(403, {"error": "Missing X-Requested-With header"})
             if method == "GET" and not u.path.startswith("/api/"):
                 return self._static(u.path)
+            mode = svc.mode
+            if u.path == "/api/session":
+                return self._send(200, {"server_mode": mode.enabled, "logged_in": mode.logged_in(self)})
+            if u.path == "/api/login" and method == "POST":
+                try:
+                    cookie, err = mode.login(self, (self._body() or {}).get("password", "")) if mode.enabled else (None, None)
+                except ApiError as e:
+                    return self._send(e.code, {"error": str(e)})
+                if err:
+                    return self._send(429 if "Too many" in err else 401, {"error": err})
+                self._set_cookie = cookie
+                return self._send(200, {"logged_in": True})
+            if u.path == "/api/logout" and method == "POST":
+                self._set_cookie = mode.logout(self) if mode.enabled else None
+                return self._send(200, {"logged_in": False})
+            if not mode.logged_in(self):
+                return self._send(401, {"error": "Please log in", "login_required": True})
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             for m, rx, fn in ROUTES:
                 if m != method:
@@ -428,15 +449,15 @@ def r_render(svc, q, b):
     url = (b.get("url") or "").strip()
     if not url.startswith(("http://", "https://")):
         raise ValueError("Enter a full URL")
-    if not svc.db.get_setting("allow_private_networks", False):
+    if not svc.private_allowed():
         ok, why = host_is_public(urlparse(url).hostname)
         if not ok:
             raise ValueError(f"Blocked for safety: {why}")
     return render_check(url, mobile=bool(b.get("mobile")))
 
 
-def serve(svc, port=8765):
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(svc))
+def serve(svc, port=8765, host="127.0.0.1"):
+    server = ThreadingHTTPServer((host, port), make_handler(svc))
     svc.port = server.server_address[1]
     return server
 
@@ -633,7 +654,7 @@ def r_gsc_client(svc, q, b):
 
 @route("POST", r"/api/gsc/connect")
 def r_gsc_connect(svc, q, b):
-    return svc.gsc.auth_start(f"http://127.0.0.1:{svc.port}/api/gsc/callback", b.get("features") or ["search_console"])
+    return svc.gsc.auth_start(svc.gsc_redirect_uri(), b.get("features") or ["search_console"])
 
 
 @route("GET", r"/api/gsc/callback")

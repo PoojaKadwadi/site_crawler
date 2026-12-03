@@ -51,10 +51,26 @@ class Service:
         from .gsc import SearchConsole
         self.gsc = SearchConsole(db)
         self.speed_jobs = {}
+        from .auth import ServerMode
+        self.mode = ServerMode()
+        if self.mode.enabled:
+            self.gsc.server_redirect = f"{self.mode.public_url}/api/gsc/callback"
         self.port = 8765
         # crawls interrupted by a restart can never finish
         self.db.execute("UPDATE crawls SET state='interrupted', finished_at=? WHERE state IN ('running','analyzing','stopping')",
                         (time.time(),))
+
+    def private_allowed(self):
+        """Crawling localhost/private networks: a local-mode setting; on a server only with SITECRAWLER_ALLOW_PRIVATE=1."""
+        if self.mode.enabled:
+            return self.mode.allow_private
+        return bool(self.db.get_setting("allow_private_networks", False))
+
+    def base_url(self):
+        return self.mode.public_url if self.mode.enabled else f"http://127.0.0.1:{self.port}"
+
+    def gsc_redirect_uri(self):
+        return f"{self.base_url()}/api/gsc/callback"
 
     # ------------------------------------------------------------------ settings
     def analysis_settings(self):
@@ -70,7 +86,7 @@ class Service:
     def app_settings(self):
         return {"analysis": self.analysis_settings(),
                 "pagespeed_api_key_set": bool(self.db.get_setting("pagespeed_api_key")),
-                "allow_private_networks": bool(self.db.get_setting("allow_private_networks", False)),
+                "allow_private_networks": self.private_allowed(),
                 "auto_pagespeed": bool(self.db.get_setting("auto_pagespeed", True)),
                 "kb_auto_check": bool(self.db.get_setting("kb_auto_check", False)),
                 "crawl_retention_days": int(self.db.get_setting("crawl_retention_days", 0) or 0),
@@ -257,7 +273,7 @@ class Service:
                 cfg["max_pages"] = min(int(cfg.get("max_pages", 300)), int((overrides or {}).get("max_pages", 300)))
                 cfg["check_external"] = False
                 cfg["extra_urls"] = []
-            cfg["allow_private"] = bool(self.db.get_setting("allow_private_networks", False)) if allow_private is None else allow_private
+            cfg["allow_private"] = self.private_allowed() if allow_private is None else allow_private
             # exposed-file probing is security testing: only for sites the user confirmed they own, and never for competitors
             cfg["security_probes"] = bool(cfg.get("security_probes")) and bool(project.get("ownership_confirmed")) and kind == "site"
             if kind == "competitor":
@@ -1209,7 +1225,7 @@ class Service:
         from .http import host_is_public
         engine = self.speed_engine()
         host = _up(url).hostname or ""
-        private_ok = bool(self.db.get_setting("allow_private_networks", False))
+        private_ok = self.private_allowed()
         if engine == "local":
             if not private_ok and not host_is_public(host)[0]:
                 return {"error": "Blocked for safety: that address is on a private network. Turn on private networks in Settings to test your own dev site.",
@@ -1385,7 +1401,7 @@ class Service:
 
     def kb_fetcher(self):
         from .http import Fetcher
-        return Fetcher(timeout=30, retries=1, allow_private=bool(self.db.get_setting("allow_private_networks", False)))
+        return Fetcher(timeout=30, retries=1, allow_private=self.private_allowed())
 
     def run_due_schedules(self, now=None):
         now = now or time.time()
@@ -1476,7 +1492,7 @@ class Service:
                       f"  {len(cmp['title_changes'])} title changes, {len(cmp['indexability_changes'])} indexability changes"]
             lines += [f"    + {code}: {n}" for code, n in sorted(cmp["issues_new_by_code"].items(), key=lambda x: -x[1])[:8]]
         lines += ["", "Top open findings:"] + [f"  [{i['severity']}] {i['name']} – {i['url']}" for i in open_issues]
-        lines += ["", f"Open SiteCrawler on this computer for details: http://127.0.0.1:{self.port}/#/dashboard", "The issues CSV is attached."]
+        lines += ["", f"Details: {self.base_url()}/#/dashboard", "The issues CSV is attached."]
         rows = "".join(f"<tr><td>{esc(i['severity'])}</td><td>{esc(i['name'])}</td><td style='word-break:break-all'>{esc(i['url'])}</td></tr>" for i in open_issues)
         html = (f"<div style='font-family:Segoe UI,Arial,sans-serif;max-width:720px'><h2 style='margin:0 0 4px'>{esc(project['name'])}: score {esc(str(sc.get('overall', '–')))}"
                 + (f" <span style='color:{'#15803d' if delta > 0 else '#b91c1c'}'>({'+' if delta > 0 else ''}{delta})</span>" if delta else "") + "</h2>"
@@ -1485,7 +1501,7 @@ class Service:
                 + (f"<p><b>Since the previous crawl:</b> {cmp['issues_new']} new findings, {cmp['issues_resolved']} resolved, {len(cmp['new_broken'])} newly broken URLs, "
                    f"{len(cmp['indexability_changes'])} indexability changes.</p>" if cmp else "")
                 + f"<h3>Top open findings</h3><table cellpadding='6' style='border-collapse:collapse;font-size:13px'>{rows}</table>"
-                f"<p style='color:#555'>Details: open SiteCrawler on this computer (http://127.0.0.1:{self.port}/#/dashboard). The issues CSV is attached.</p></div>")
+                f"<p style='color:#555'>Details: {esc(self.base_url())}/#/dashboard. The issues CSV is attached.</p></div>")
         csv_bytes = self.export_csv(cid, "issues").encode("utf-8")
         res = send(cfg, to, subject, "\n".join(lines), html, [(f"issues-crawl-{cid}.csv", csv_bytes, "text/csv")])
         self.db.log("email_report", f"crawl {cid} report sent to {', '.join(res['to'])}")
@@ -1627,7 +1643,7 @@ class Service:
         u = normalize_url(url if "://" in url else "https://" + url, param_mode="keep")
         if not u:
             raise ValueError("Enter a website address, e.g. sweetcrumb.in")
-        f = Fetcher(timeout=20, retries=1, allow_private=bool(self.db.get_setting("allow_private_networks", False)))
+        f = Fetcher(timeout=20, retries=1, allow_private=self.private_allowed())
         r = f.fetch(u, read="html")
         if r.get("status") is None:
             raise ValueError(f"Couldn't open {u}: {r.get('error') or 'no response'}")

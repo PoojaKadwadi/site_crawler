@@ -1,0 +1,7 @@
+# Caddy gets and renews a free HTTPS certificate for your domain automatically.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy sitecrawler:8765 {
+		header_up X-Real-IP {remote_host}
+	}
+}

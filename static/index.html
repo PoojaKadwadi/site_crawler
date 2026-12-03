@@ -267,8 +267,25 @@ async function api(method, path, body){
     body: body === undefined ? undefined : JSON.stringify(body)});
   const ct = r.headers.get("content-type") || "";
   const data = ct.includes("json") ? await r.json() : await r.text();
+  if (r.status === 401 && data && data.login_required){ showLogin(); throw new Error("Please log in"); }
   if (!r.ok) throw new Error((data && data.error) || r.statusText);
   return data;
+}
+function showLogin(msg){
+  if (document.getElementById("loginScreen")) return;
+  const pw = h("input", {type: "password", autocomplete: "current-password", placeholder: "Password", "aria-label": "Password", style: "width:100%"});
+  const err = h("p", {class: "small critical", role: "alert", style: "min-height:1.2em;margin:8px 0 0"}, msg || "");
+  const btn = h("button", {class: "primary", type: "submit", style: "width:100%;margin-top:10px"}, "Log in");
+  const form = h("form", {onsubmit: async e => { e.preventDefault(); btn.disabled = true; err.textContent = "";
+    try {
+      const r = await fetch("/api/login", {method: "POST", headers: {"Content-Type": "application/json", "X-Requested-With": "SiteCrawler"}, body: JSON.stringify({password: pw.value})});
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Login failed");
+      location.reload();
+    } catch (x){ err.textContent = x.message; btn.disabled = false; pw.select(); } }}, pw, btn, err);
+  document.body.append(h("div", {id: "loginScreen", style: "position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg,#0c1518);padding:16px"},
+    h("div", {class: "card", style: "width:min(380px,100%)"}, h("h2", {style: "margin-top:0"}, "SiteCrawler"), h("p", {class: "small muted"}, "This SiteCrawler runs on a server. Enter its password."), form)));
+  setTimeout(() => pw.focus(), 50);
 }
 function toast(msg, err){
   const t = h("div", {class: "toast" + (err ? " err" : ""), role: "status"}, msg);
@@ -2546,7 +2563,8 @@ function gscCard(){
       st.connected ? null : h("details", {open: !st.client_configured}, h("summary", {}, "One-time setup (about 5 minutes)"),
         h("ol", {class: "small"}, h("li", {}, "Open console.cloud.google.com, create a project, and enable the APIs you'll use: “Google Search Console API”, “Google Analytics Data API” + “Google Analytics Admin API”, “Google Sheets API”."),
           h("li", {}, "APIs & Services → OAuth consent screen: choose External, add your Google account as a test user."),
-          h("li", {}, "Credentials → Create credentials → OAuth client ID → Application type: Desktop app. Download the JSON."),
+          st.server_redirect ? h("li", {}, "Clients → Create client → Application type: Web application. Under “Authorised redirect URIs” add exactly ", h("code", {}, st.server_redirect), ". Download the JSON.")
+            : h("li", {}, "Credentials → Create credentials → OAuth client ID → Application type: Desktop app. Download the JSON."),
           h("li", {}, "Paste the JSON below and click Save, then Connect.")),
         ta, h("button", {onclick: async () => { try { await api("PUT", "/api/gsc/client", {client_json: ta.value}); toast("Client saved"); route(); } catch (e){ toast(e.message, true); } }}, "Save client")),
       st.client_configured ? h("div", {style: "margin-top:8px"}, h("b", {class: "small"}, "Permissions to grant (all read-only, or limited to files SiteCrawler creates)"),
@@ -2591,7 +2609,19 @@ function backgroundCard(){
 }
 
 // ================================================================ boot
-(async () => { try { await loadProjects(); } catch (e){ toast(e.message, true); } route(); })();
+(async () => {
+  try {
+    const ses = await (await fetch("/api/session", {headers: {"X-Requested-With": "SiteCrawler"}})).json();
+    S.serverMode = ses.server_mode;
+    if (ses.server_mode && !ses.logged_in) return showLogin();
+    if (ses.server_mode) {
+      const lo = h("button", {class: "link small", style: "margin:6px 0 0 4px", onclick: async () => {
+        await fetch("/api/logout", {method: "POST", headers: {"X-Requested-With": "SiteCrawler"}}); location.reload(); }}, "Log out");
+      const side = document.querySelector("aside, nav, .sidebar"); if (side) side.append(lo);
+    }
+  } catch (e) {}
+  try { await loadProjects(); } catch (e){ toast(e.message, true); } route();
+})();
 </script>
 </body>
 </html>
