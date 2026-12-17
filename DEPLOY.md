@@ -73,6 +73,25 @@ On a server, Google needs a **Web application** client (the Desktop app client o
 
 Your test user and enabled APIs stay the same. Keep the Desktop client for SiteCrawler on your computer.
 
+## Railway (instead of a VPS)
+
+Railway builds the `Dockerfile` straight from your GitHub repository. Caddy and `docker-compose.yml` aren't used:
+Railway gives HTTPS itself.
+
+1. **New Project → Deploy from GitHub repo →** your repository.
+2. Service **Settings → Networking → Generate Domain** (you get something like `sitecrawler-production.up.railway.app`).
+3. Service **Variables**, add:
+   * `SITECRAWLER_PUBLIC_URL` = `https://` + that domain (no slash at the end)
+   * `SITECRAWLER_PASSWORD` = 12+ characters
+   * `RAILWAY_RUN_UID` = `0` (Railway volumes belong to root; without this the app can't write its database)
+   * `TZ` = `Asia/Kolkata`
+4. Right-click the service → **Attach volume**, mount path `/data` (projects, crawls and settings live there).
+5. Redeploy. Railway sets `PORT`, and SiteCrawler listens on it automatically.
+6. Don't set a healthcheck path: SiteCrawler only answers requests addressed to your domain.
+
+Use at least 2 GB of memory (rendering and speed tests use Chromium). For Google, create a Web application client
+with redirect `https://YOUR-RAILWAY-DOMAIN/api/gsc/callback`.
+
 ## Updating
 
 Replace the files with the new zip (keep your `.env`), then:

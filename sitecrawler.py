@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main():
     ap = argparse.ArgumentParser(description="Website crawler and SEO audit. Run with no URL to open the web app.")
     ap.add_argument("url", nargs="?", help="Website to crawl and audit, e.g. https://example.com")
-    ap.add_argument("--port", type=int, default=8765, help="Web app port (default 8765)")
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8765), help="Web app port (default: $PORT if set, else 8765)")
     ap.add_argument("--host", default="127.0.0.1", help="Address to listen on (default 127.0.0.1; 0.0.0.0 only behind a reverse proxy in server mode)")
     ap.add_argument("--hash-password", action="store_true", help="Print a password hash for SITECRAWLER_PASSWORD_HASH and exit")
     ap.add_argument("--no-browser", action="store_true", help="Don't open the browser automatically")

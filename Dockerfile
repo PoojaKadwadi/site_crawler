@@ -16,7 +16,9 @@ RUN python deploy/install_tools.py \
  && useradd --create-home --uid 10001 sitecrawler \
  && mkdir -p /data && chown -R sitecrawler:sitecrawler /data /app
 USER sitecrawler
-VOLUME ["/data"]
+# No VOLUME line: Railway rejects it ("Dockerfile failed validation"). Docker Compose mounts /data itself,
+# and on Railway you attach a volume at /data in the dashboard.
 EXPOSE 8765
-HEALTHCHECK --interval=60s --timeout=5s --start-period=20s CMD python -c "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8765/api/session', timeout=4); sys.exit(0)"
-CMD ["python", "sitecrawler.py", "--host", "0.0.0.0", "--port", "8765", "--no-browser", "--db", "/data/sitecrawler.db"]
+HEALTHCHECK --interval=60s --timeout=5s --start-period=20s CMD python -c "import urllib.request,sys; import os; urllib.request.urlopen('http://127.0.0.1:%s/api/session' % os.environ.get('PORT', '8765'), timeout=4); sys.exit(0)"
+# The port comes from $PORT when the host sets one (Railway does), otherwise 8765
+CMD ["python", "sitecrawler.py", "--host", "0.0.0.0", "--no-browser", "--db", "/data/sitecrawler.db"]

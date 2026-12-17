@@ -127,6 +127,20 @@ p{max-width:80ch}
 
 .card{border-radius:18px;padding:18px 20px;margin-bottom:16px}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+.grid:not(:last-child){margin-bottom:16px}
+.grid.fit{grid-template-columns:repeat(auto-fit,minmax(min(158px,calc(33.3% - 8px)),1fr))}
+.hbars{display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;margin-top:14px}
+.hbars .hb{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;cursor:pointer;border-radius:8px}
+.hbars .hb>*{padding:6px 0}
+.hbars .hb-l{font:500 13px var(--text);color:var(--ink);white-space:nowrap}
+.hbars .hb-t{height:14px;border-radius:7px;background:var(--line);overflow:hidden;padding:0}
+.hbars .hb-t i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--accent-fill),color-mix(in srgb,var(--accent-2) 70%,transparent));transition:filter .15s}
+.hbars .hb.bad .hb-t i{background:var(--warn)}
+.hbars .hb-n{font:600 13px var(--display);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.hbars .hb-n small{font:400 12px var(--text);color:var(--muted);margin-left:6px;display:inline-block;min-width:36px}
+.hbars .hb:hover .hb-l,.hbars .hb:focus-visible .hb-l{color:var(--accent);text-decoration:underline}
+.hbars .hb:hover .hb-t i{filter:brightness(1.12)}
+.hbars .hb:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 .stat{border-radius:16px;padding:13px 15px 12px}
 .stat b{display:block;font:600 28px/1.1 var(--display);font-variant-numeric:tabular-nums;word-break:break-word;margin-bottom:2px}
@@ -390,6 +404,7 @@ function clickable(el, action, label){
   el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(action); } });
   return el;
 }
+function fitGrid(el){ el.classList.add("fit"); return el; }
 const statGrid = items => h("div", {class: "grid"}, items.map(([l, v, cls, action]) =>
   clickable(h("div", {class: "stat"}, h("b", {class: cls || ""}, v ?? "–"), h("span", {}, l)), action, action ? `${l}: ${v ?? "–"}. Open details` : null)));
 function evidenceView(ev){
@@ -615,22 +630,24 @@ async function renderDashboard(main){
       })));
   const st = c.stats || {}, m = c.meta || {}, oi = d.open_issues || {};
   out.push(h("h2", {}, "Latest crawl"), h("p", {class: "muted small"}, `Crawl #${c.id} · finished ${fmtTime(c.finished_at)} · ${c.state}`),
-    statGrid([["URLs crawled", st.crawled, "", "#/pages?kind=all"], ["HTML pages", (m.summary || {}).html_pages, "", "#/pages"],
+    fitGrid(statGrid([["URLs crawled", st.crawled, "", "#/pages?kind=all"], ["HTML pages", (m.summary || {}).html_pages, "", "#/pages"],
       ["Broken / failed", st.broken, st.broken ? "critical" : "", "#/pages?status=broken"], ["Redirected", st.redirected, "", "#/pages?status=redirect"],
-      ["Blocked (robots)", st.blocked_by_robots, "", "#/pages?kind=blocked"], ["URLs in sitemaps", m.sitemap_url_count, "", "#/indexing"],
-      ["Critical (open)", oi.critical || 0, oi.critical ? "critical" : "", "#/issues?severity=critical"], ["Warnings (open)", oi.warning || 0, "", "#/issues?severity=warning"],
-      ["Notices (open)", oi.notice || 0, "", "#/issues?severity=notice"]]));
+      ["Blocked (robots)", st.blocked_by_robots, "", "#/pages?kind=blocked"], ["URLs in sitemaps", m.sitemap_url_count, "", "#/indexing"]])),
+    h("h2", {}, "Open issues"),
+    fitGrid(statGrid([["Critical", oi.critical || 0, oi.critical ? "critical" : "", "#/issues?severity=critical"], ["Warnings", oi.warning || 0, oi.warning ? "warning" : "", "#/issues?severity=warning"],
+      ["Notices", oi.notice || 0, "", "#/issues?severity=notice"]])));
     try {
       const dc = await api("GET", `/api/crawls/${c.id}/depth-chart`);
       const entries = [...Object.entries(dc.buckets).map(([k, v]) => [k, v, k === "4+" || +k > dc.limit]), ["Not linked", dc.not_linked, true]];
-      const max = Math.max(1, ...entries.map(e => e[1]));
+      const max = Math.max(1, ...entries.map(e => e[1])), total = entries.reduce((a, e) => a + e[1], 0) || 1;
       out.push(h("div", {class: "card"}, h("h3", {}, "Click depth"),
-        h("p", {class: "small muted"}, `How many clicks it takes to reach each page from the homepage (shortest route). Your guide: keep important pages within ${dc.limit} clicks. Click a bar to see the pages.`),
-        h("div", {class: "chartrow", style: "height:170px"}, entries.map(([k, v, bad]) => {
+        h("p", {class: "small muted"}, `How many clicks it takes to reach each page from the homepage (shortest route). Keep important pages within ${dc.limit} clicks. Click a row to see the pages.`),
+        h("div", {class: "hbars"}, entries.map(([k, v, bad]) => {
           const target = k === "Not linked" ? "#/pages?depth=none" : `#/pages?depth=${encodeURIComponent(k)}`;
-          return clickable(h("div", {class: "col", title: `${v} page(s)`},
-            h("span", {}, v), h("i", {style: `height:${Math.max(3, Math.round(120 * v / max))}px;${bad && v ? "background:var(--warn)" : ""}`}),
-            h("span", {}, k === "Not linked" ? "no path" : k === "0" ? "home" : `${k} click${k === "1" ? "" : "s"}`)), target, `${v} pages at ${k} clicks`);
+          const label = k === "Not linked" ? "No link path" : k === "0" ? "Homepage" : `${k} click${k === "1" ? "" : "s"}`;
+          return clickable(h("div", {class: "hb" + (bad && v ? " bad" : "")}, h("span", {class: "hb-l"}, label),
+            h("span", {class: "hb-t"}, h("i", {style: `width:${v ? Math.max(1, Math.round(100 * v / max)) : 0}%`})),
+            h("span", {class: "hb-n"}, v, h("small", {}, Math.round(100 * v / total) + "%"))), target, `${label}: ${v} page${v === 1 ? "" : "s"}. Show them`);
         }))));
     } catch (e) {}
     try {

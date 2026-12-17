@@ -30,7 +30,7 @@ class Renderer:
         try:
             from playwright.sync_api import sync_playwright
             pw = sync_playwright().start()
-            browser = pw.chromium.launch(headless=True)
+            browser = pw.chromium.launch(headless=True, args=["--disable-dev-shm-usage"])  # small /dev/shm on hosted containers
         except Exception as e:
             self._ready.set_exception(RuntimeError(f"Could not start Chromium: {e}"))
             return
