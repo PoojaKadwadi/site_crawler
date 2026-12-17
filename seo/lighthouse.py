@@ -34,7 +34,7 @@ def node_version():
     if not n:
         return None
     try:
-        out = subprocess.run([n, "--version"], capture_output=True, text=True, timeout=15).stdout.strip()
+        out = subprocess.run([n, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15).stdout.strip()
         m = re.match(r"v(\d+)\.(\d+)", out)
         return (int(m.group(1)), int(m.group(2)), out) if m else None
     except (OSError, subprocess.SubprocessError):
@@ -147,7 +147,7 @@ def install_async():
     def run():
         try:
             r = subprocess.run([_node(), npm, "install", "--no-audit", "--no-fund", "--loglevel=error", f"lighthouse@{LH_VERSION}", f"axe-core@{AXE_VERSION}", "an-array-of-english-words@2"],
-                               cwd=TOOLS_DIR, capture_output=True, text=True, timeout=900)
+                               cwd=TOOLS_DIR, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
             if r.returncode == 0 and installed_version():
                 _install.update(state="done", log=f"Lighthouse {installed_version()}, axe-core {axe_version()} and the English word list installed.")
             else:
@@ -175,13 +175,14 @@ def run_local(url, strategy="mobile", timeout=240):
     env = dict(os.environ, CHROME_PATH=st["chrome"])
     with _run_lock:  # one test at a time: parallel Chrome runs distort timings
         try:
-            r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env, cwd=TOOLS_DIR)
+            r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env, cwd=TOOLS_DIR)
         except subprocess.TimeoutExpired:
             return {"error": f"The speed test took longer than {timeout} seconds and was stopped.", "url": url, "strategy": strategy, "engine": "local"}
         except OSError as e:
             return {"error": f"Couldn't start Lighthouse: {e}", "url": url, "strategy": strategy, "engine": "local"}
+    stdout = r.stdout or ""
     try:
-        lhr = json.loads(r.stdout[r.stdout.index("{"):]) if "{" in r.stdout else None
+        lhr = json.loads(stdout[stdout.index("{"):]) if "{" in stdout else None
     except ValueError:
         lhr = None
     if not lhr or "categories" not in lhr:

@@ -88,7 +88,29 @@ aside nav{flex:1;overflow-y:auto;min-height:0;margin:0 -4px;padding:0 4px}
 .brand{display:flex;align-items:center;gap:10px;font:600 18px/1 var(--display);letter-spacing:.01em;padding:4px 8px 16px}
 .brand svg{flex:none}
 .brand span{color:var(--accent)}
-aside select{width:100%;margin:0 0 10px;padding:9px 10px;border-radius:12px;border:1px solid var(--glass-edge);background:var(--field);color:var(--ink);font:500 13.5px var(--text)}
+.pk-btn{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:8px 10px 8px 12px;border-radius:12px;border:1px solid var(--glass-edge);background:var(--field);color:var(--ink);text-align:left;cursor:pointer;box-shadow:none}
+.pk-btn:hover{border-color:var(--accent)}
+.pk-btn[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pk-btn[aria-expanded="true"] .pk-chev{transform:rotate(180deg)}
+.pk-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pk-name{font:600 13.5px/1.25 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-host{font-size:11.5px;line-height:1.2;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-host:empty{display:none}
+.pk-chev{flex:none;color:var(--muted);transition:transform .15s}
+.pk-pop{position:fixed;z-index:40;display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--glass-edge);background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:0 18px 40px -12px rgba(0,0,0,.45);overflow:hidden}
+:root[data-theme="dark"] .pk-pop{background:#0f191c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pk-pop{background:#0f191c}}
+.pk-pop input{margin:8px 8px 4px;width:calc(100% - 16px)}
+.pk-list{list-style:none;margin:0;padding:4px;overflow-y:auto}
+.pk-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;color:var(--ink)}
+.pk-list li .pk-text{gap:2px}
+.pk-list li.active{background:var(--accent-soft)}
+.pk-list li[aria-selected="true"] .pk-name{color:var(--accent)}
+.pk-tick{flex:none;width:16px;color:var(--accent);font-weight:700;text-align:center}
+.pk-empty{padding:12px 14px;color:var(--muted);font-size:13px}
+.pk-foot{border-top:1px solid var(--line);padding:4px}
+.pk-foot button{width:100%;text-align:left;border:0;background:none;box-shadow:none;padding:8px 10px;border-radius:9px;color:var(--accent);font-weight:600}
+.pk-foot button:hover,.pk-foot button:focus-visible{background:var(--accent-soft)}
 nav a{position:relative;display:block;padding:7px 12px;margin:1px 0;border-radius:10px;color:var(--muted);text-decoration:none;font-size:13.5px;transition:background .15s,color .15s}
 nav a:hover{color:var(--ink);background:var(--accent-soft)}
 nav a.on{color:var(--ink);font-weight:600;background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--glass-edge)}
@@ -168,6 +190,17 @@ td.url,.url{word-break:break-all} td.url{max-width:460px}
 .tabs button{border:0;background:none;box-shadow:none;color:var(--muted);padding:7px 13px;border-radius:10px;font-weight:500}
 .tabs button:hover{color:var(--ink)}
 .tabs button.on{color:var(--ink);background:var(--glass-strong);box-shadow:0 1px 0 var(--glass-hi) inset,0 4px 12px -6px rgba(0,0,0,.35)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{border-radius:999px;padding:6px 12px;font-weight:500;color:var(--muted)}
+.seg button.on{color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.seg .n{margin-left:7px;font:600 12px var(--display);font-variant-numeric:tabular-nums}
+.comp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--glass-edge)}
+.comp-row:last-child{border-bottom:0}
+ul.plain{list-style:none;margin:0;padding:0}
+ul.plain>li{padding:7px 0;border-bottom:1px solid var(--glass-edge)}
+ul.plain>li:last-child{border-bottom:0}
+details.card>summary{cursor:pointer}
+details.card[open]>summary{margin-bottom:12px}
 
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--field);border:1px solid var(--glass-edge);font-size:12px;margin:2px 4px 2px 0;color:var(--ink)}
 button.pill:hover{border-color:var(--accent)}
@@ -209,6 +242,8 @@ a{color:var(--accent)}
 
 @media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;margin:10px;overflow:visible}aside nav{overflow:visible}main{padding:18px}.kv{grid-template-columns:1fr}.drawer{top:0;right:0;bottom:0;width:100%;border-radius:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.flash{animation:scflash 1.8s ease-out;border-radius:8px}
+@keyframes scflash{from{background:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}to{background:transparent;box-shadow:0 0 0 6px transparent}}
 </style>
 </head>
 <body>
@@ -222,7 +257,10 @@ a{color:var(--accent)}
 <div class="app">
   <aside>
     <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 L23 23" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="9" r="1.6" fill="var(--accent-fill)"/><circle cx="14" cy="10" r="1.6" fill="var(--accent-fill)"/><circle cx="10.5" cy="14" r="1.6" fill="var(--accent-fill)"/><path d="M8 9 L14 10 L10.5 14 Z" fill="none" stroke="var(--accent-fill)" stroke-width="1"/></svg><div>Site<span>Crawler</span></div></div>
-    <select id="projectSel" aria-label="Project"></select>
+    <button id="projectBtn" class="pk-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Choose a website project">
+      <span class="pk-text"><span class="pk-name">Loading…</span><span class="pk-host"></span></span>
+      <svg class="pk-chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 5.5 L7 9 L10.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <nav id="nav"></nav>
     <div class="theme-toggle" role="group" aria-label="Colour theme">
       <button data-theme-choice="light" title="Light theme">☀ Light</button>
@@ -336,6 +374,13 @@ function drawerBack(){ const prev = drawerStack.pop(); if (prev) drawer(prev, {r
 function escClose(e){ if (e.key === "Escape") closeDrawer(); }
 function closeDrawer(){ drawerStack.length = 0; document.querySelectorAll(".drawer,.drawer-bg").forEach(e => e.remove()); document.removeEventListener("keydown", escClose); }
 const json = v => h("pre", {class: "json"}, JSON.stringify(v, null, 2));
+function focusEl(el){
+  if (!el) return;
+  for (let p = el; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({behavior: still ? "auto" : "smooth", block: "start"});
+  if (!still) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+}
 function go(action){ if (typeof action === "function") action(); else location.hash = action; }
 function clickable(el, action, label){
   if (!action) return el;
@@ -373,16 +418,72 @@ async function loadProjects(){
   const saved = Number(localStorage.getItem("sc_pid") || 0);
   if (!S.projects.find(p => p.id === S.pid)) S.pid = (S.projects.find(p => p.id === saved) || S.projects[0] || {}).id || null;
   S.project = S.projects.find(p => p.id === S.pid) || null;
-  const sel = $("#projectSel");
-  sel.replaceChildren(...(S.projects.length ? S.projects.map(p => h("option", {value: p.id}, p.name)) : [h("option", {value: ""}, "No projects yet")]));
-  sel.value = S.pid || "";
+  drawPickerButton();
 }
 function selectProject(id){
   S.pid = id; localStorage.setItem("sc_pid", id);
   S.project = S.projects.find(p => p.id === id) || null;
-  $("#projectSel").value = id;
+  drawPickerButton();
 }
-$("#projectSel").addEventListener("change", e => { selectProject(Number(e.target.value)); route(); });
+// ---- project picker: a styled list instead of the browser's native dropdown (which ignores the theme on Windows
+// and lets long names run past the sidebar)
+const projHost = p => { try { return new URL(p.url).hostname.replace(/^www\./, ""); } catch (e){ return p.url || ""; } };
+function drawPickerButton(){
+  const p = S.project, btn = $("#projectBtn");
+  btn.querySelector(".pk-name").textContent = p ? p.name : "No projects yet";
+  btn.querySelector(".pk-host").textContent = p && projHost(p) !== p.name ? projHost(p) : "";
+  btn.title = p ? `${p.name}${projHost(p) !== p.name ? " · " + projHost(p) : ""} (click to switch)` : "Add a website to start";
+}
+function closePicker(focusBtn){
+  const pop = $(".pk-pop"); if (!pop) return;
+  pop.remove(); document.removeEventListener("pointerdown", pickerOutside, true); window.removeEventListener("resize", closePickerNow);
+  $("#projectBtn").setAttribute("aria-expanded", "false");
+  if (focusBtn) $("#projectBtn").focus();
+}
+const closePickerNow = () => closePicker(false);
+function pickerOutside(e){ if (!e.target.closest(".pk-pop, #projectBtn")) closePicker(false); }
+function openPicker(){
+  const btn = $("#projectBtn"), r = btn.getBoundingClientRect();
+  const width = Math.min(Math.max(r.width, 320), innerWidth - 24), left = Math.max(12, Math.min(r.left, innerWidth - width - 12));
+  const pop = h("div", {class: "pk-pop", style: `left:${left}px;top:${r.bottom + 6}px;width:${width}px;max-height:${Math.max(220, innerHeight - r.bottom - 18)}px`});
+  const list = h("ul", {class: "pk-list", role: "listbox", id: "pkList", "aria-label": "Website projects"});
+  const search = S.projects.length > 5 ? h("input", {type: "search", placeholder: "Find a project", "aria-label": "Find a project", "aria-controls": "pkList", autocomplete: "off"}) : null;
+  let items = [], active = 0;
+  const setActive = i => { if (!items.length) return; active = (i + items.length) % items.length;
+    items.forEach((li, k) => li.classList.toggle("active", k === active)); items[active].scrollIntoView({block: "nearest"});
+    (search || list).setAttribute("aria-activedescendant", items[active].id); };
+  const choose = id => { closePicker(true); if (id !== S.pid) { selectProject(id); route(); } };
+  const draw = () => {
+    const q = search ? search.value.trim().toLowerCase() : "";
+    const rows = S.projects.filter(p => !q || p.name.toLowerCase().includes(q) || (p.url || "").toLowerCase().includes(q));
+    items = rows.map(p => { const host = projHost(p);
+      return h("li", {role: "option", id: "pk-" + p.id, "aria-selected": p.id === S.pid ? "true" : "false", title: p.url,
+          onclick: () => choose(p.id), onpointermove: () => setActive(items.findIndex(x => x.id === "pk-" + p.id))},
+        h("span", {class: "pk-tick", "aria-hidden": "true"}, p.id === S.pid ? "✓" : ""),
+        h("span", {class: "pk-text"}, h("span", {class: "pk-name"}, p.name), host !== p.name ? h("span", {class: "pk-host"}, host) : null)); });
+    list.replaceChildren(...(items.length ? items : [h("li", {class: "pk-empty", role: "presentation"}, S.projects.length ? "No project matches." : "No projects yet.")]));
+    if (!items.length) items = [];
+    setActive(Math.max(0, rows.findIndex(p => p.id === S.pid)));
+  };
+  const onKey = e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Home" && !search) { e.preventDefault(); setActive(0); }
+    else if (e.key === "End" && !search) { e.preventDefault(); setActive(items.length - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); if (items[active]) items[active].click(); }
+    else if (e.key === "Escape") { e.preventDefault(); closePicker(true); }
+    else if (e.key === "Tab") closePicker(false);
+  };
+  pop.addEventListener("keydown", onKey);
+  if (search) search.addEventListener("input", draw); else list.tabIndex = 0;
+  pop.append(...[search, list, h("div", {class: "pk-foot"}, h("button", {type: "button", onclick: () => { closePicker(false); location.hash = "#/projects"; }}, "+ Add a website"))].filter(Boolean));
+  document.body.append(pop); draw();
+  btn.setAttribute("aria-expanded", "true");
+  (search || list).focus();
+  document.addEventListener("pointerdown", pickerOutside, true); window.addEventListener("resize", closePickerNow);
+}
+$("#projectBtn").addEventListener("click", () => $(".pk-pop") ? closePicker(true) : openPicker());
+$("#projectBtn").addEventListener("keydown", e => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !$(".pk-pop")) { e.preventDefault(); openPicker(); } });
 const navStack = [location.hash || "#/start"];
 window.addEventListener("hashchange", () => {
   const h0 = location.hash || "#/start";
@@ -480,9 +581,10 @@ async function auditResults(cid, area){
         h("a", {class: "btn primary", href: report, target: "_blank"}, "Open full report"),
         h("a", {class: "btn", href: report + "?download=1"}, "Download report")),
       h("p", {class: "small muted"}, `${st.crawled || 0} pages checked in ${st.elapsed_s || 0}s. To save as PDF, open the report and click "Save as PDF / Print". A speed test runs in the background and appears in the report when ready.`),
-      statGrid([["Overall health", sc.overall, scoreClass(sc.overall)], ["Critical issues", oi.critical || 0, oi.critical ? "critical" : ""],
-        ["Warnings", oi.warning || 0], ["Broken pages", st.broken || 0, st.broken ? "critical" : ""], ["Technical", sc.technical, scoreClass(sc.technical)],
-        ["On-page", sc.onpage, scoreClass(sc.onpage)], ["Content", sc.content, scoreClass(sc.content)], ["Mobile", sc.mobile, scoreClass(sc.mobile)]])),
+      statGrid([["Overall health", sc.overall, scoreClass(sc.overall), "#/dashboard"], ["Critical issues", oi.critical || 0, oi.critical ? "critical" : "", "#/issues?severity=critical"],
+        ["Warnings", oi.warning || 0, "", "#/issues?severity=warning"], ["Broken pages", st.broken || 0, st.broken ? "critical" : "", "#/pages?status=broken"],
+        ["Technical", sc.technical, scoreClass(sc.technical), "#/issues?category=technical"], ["On-page", sc.onpage, scoreClass(sc.onpage), "#/issues?category=onpage"],
+        ["Content", sc.content, scoreClass(sc.content), "#/issues?category=content"], ["Mobile", sc.mobile, scoreClass(sc.mobile), "#/issues?category=mobile"]])),
     h("div", {class: "card"}, h("h3", {}, "What to fix first"),
       d.top_issues.length ? table([{label: "Issue", render: r => [sevBadge(r.severity), " ", r.name]}, {label: "Pages", key: "n", n: 1}],
         d.top_issues, {onRow: r => { location.hash = `#/issues?code=${r.code}`; }}) : h("p", {class: "muted"}, "No issues found."),
@@ -761,8 +863,10 @@ function watch(cid, box){
       const c = await api("GET", `/api/crawls/${cid}`);
       const s = c.stats || {};
       state.textContent = c.state === "analyzing" ? "analysing results…" : c.state;
-      stats.replaceChildren(statGrid([["Crawled", s.crawled], ["Queued", s.queued], ["OK", s.ok], ["Redirected", s.redirected], ["Broken", s.broken],
-        ["Blocked", s.blocked_by_robots], ["External links", s.external_links], ["Time", (s.elapsed_s || 0) + "s"]]));
+      const fin = ["done", "stopped"].includes(c.state), L = u => fin ? u : null;  // the Pages screen shows finished crawls
+      stats.replaceChildren(statGrid([["Crawled", s.crawled, "", L("#/pages?kind=all")], ["Queued", s.queued], ["OK", s.ok, "", L("#/pages?status=ok")],
+        ["Redirected", s.redirected, "", L("#/pages?status=redirect")], ["Broken", s.broken, s.broken ? "critical" : "", L("#/pages?status=broken")],
+        ["Blocked", s.blocked_by_robots, "", L("#/pages?kind=blocked")], ["External links", s.external_links, "", L("#/pages?kind=external")], ["Time", (s.elapsed_s || 0) + "s"]]));
       const tot = (s.crawled || 0) + (s.queued || 0);
       bar.style.width = tot ? (100 * (s.crawled || 0) / tot) + "%" : "0";
       log.textContent = c.log || ""; log.scrollTop = log.scrollHeight;
@@ -1351,15 +1455,18 @@ async function renderAnalytics(main){
       const d = await api("GET", `/api/projects/${S.pid}/analytics?days=${days.value}`);
       const tot = d.rows.reduce((a, r) => [a[0] + r.views, a[1] + r.sessions], [0, 0]);
       body.className = "";
-      body.replaceChildren(statGrid([["Page views", tot[0]], ["Sessions", tot[1]], ["Pages with traffic", d.rows.length],
-          ["Visitors on problem pages", d.traffic_on_problem_pages.length, d.traffic_on_problem_pages.length ? "critical" : ""], ["Healthy pages, no traffic", d.healthy_no_traffic.length]]),
+      const hProb = h("h2", {}, "Visitors landing on broken, redirecting or noindex pages"), hAll = h("h2", {}, "All pages");
+      const noTraffic = h("details", {}, h("summary", {}, `${d.healthy_no_traffic.length} page(s)`), ...d.healthy_no_traffic.map(u => h("div", {class: "small url"}, u)));
+      body.replaceChildren(statGrid([["Page views", tot[0], "", () => focusEl(hAll)], ["Sessions", tot[1], "", () => focusEl(hAll)], ["Pages with traffic", d.rows.length, "", () => focusEl(hAll)],
+          ["Visitors on problem pages", d.traffic_on_problem_pages.length, d.traffic_on_problem_pages.length ? "critical" : "", () => focusEl(hProb)],
+          ["Healthy pages, no traffic", d.healthy_no_traffic.length, "", () => focusEl(noTraffic)]]),
         h("p", {class: "small muted"}, d.note),
-        h("h2", {}, "Visitors landing on broken, redirecting or noindex pages"),
+        hProb,
         table([{label: "Page", cls: "url", render: r => r.url || r.path}, {label: "Problem", render: r => h("span", {class: "badge critical"}, r.problem)}, {label: "Views", n: 1, key: "views"}, {label: "Sessions", n: 1, key: "sessions"}],
           d.traffic_on_problem_pages, {empty: "None – good."}),
         h("h2", {}, "Healthy pages with no traffic"), h("p", {class: "small muted"}, "Indexable pages with no recorded views in this period. Check their search demand, internal links and titles."),
-        h("details", {}, h("summary", {}, `${d.healthy_no_traffic.length} page(s)`), ...d.healthy_no_traffic.map(u => h("div", {class: "small url"}, u))),
-        h("h2", {}, "All pages"), table([{label: "Page path", cls: "url", key: "path"}, {label: "In crawl", render: r => r.in_crawl ? "✓" : h("span", {class: "warning"}, "not crawled")},
+        noTraffic,
+        hAll, table([{label: "Page path", cls: "url", key: "path"}, {label: "In crawl", render: r => r.in_crawl ? "✓" : h("span", {class: "warning"}, "not crawled")},
           {label: "Views", n: 1, key: "views"}, {label: "Sessions", n: 1, key: "sessions"}, {label: "Users", n: 1, key: "users"}, {label: "Engagement %", n: 1, key: "engagement_rate"}, {label: "Key events", n: 1, key: "key_events"}],
           d.rows.slice(0, 500), {onRow: r => { if (r.url && S.lastCrawl) pageDrawer(S.lastCrawl, r.url); }}));
     } catch (e){ body.className = ""; body.replaceChildren(h("div", {class: "banner warn"}, e.message)); }
@@ -1452,11 +1559,13 @@ async function renderGeoLocal(main){
     return rows.length ? h("div", {}, h("h3", {style: "margin:14px 0 4px"}, title), h("p", {class: "small muted", style: "margin:0 0 6px"}, note),
       table([{label: "Crawler", render: c => h("b", {}, c.bot)}, {label: "Owner", key: "owner"}, {label: "Controls", key: "controls"}, {label: "robots.txt", render: c => yes(c.allowed)}], rows)) : null;
   };
+  const hImprove = h("h3", {}, "Pages to improve first");
+  const toImprove = () => focusEl(hImprove);
   const aiCard = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "AI search (AI Overviews, ChatGPT, Perplexity, Claude)"),
     h("p", {class: "small muted"}, A.note),
-    statGrid([["Readiness (heuristic)", A.avg_readiness != null ? A.avg_readiness + "/100" : "–"], ["Pages with question headings", A.pct_question_headings + "%"],
-      ["Pages with lists or tables", A.pct_lists_or_tables + "%"], ["Early direct answer", A.pct_early_answer + "%"], ["Short paragraphs", A.pct_short_paragraphs + "%"],
-      ["Articles with a date", A.articles ? `${A.articles_dated} / ${A.articles}` : "no articles"],
+    statGrid([["Readiness (heuristic)", A.avg_readiness != null ? A.avg_readiness + "/100" : "–", "", toImprove], ["Pages with question headings", A.pct_question_headings + "%", "", toImprove],
+      ["Pages with lists or tables", A.pct_lists_or_tables + "%", "", toImprove], ["Early direct answer", A.pct_early_answer + "%", "", toImprove], ["Short paragraphs", A.pct_short_paragraphs + "%", "", toImprove],
+      ["Articles with a date", A.articles ? `${A.articles_dated} / ${A.articles}` : "no articles", "", A.articles > A.articles_dated ? "#/issues?code=article_no_date" : null],
       ["Pages needing JavaScript", A.js_dependent_pages, A.js_dependent_pages ? "warning" : "", A.js_dependent_pages ? "#/issues?code=js_content_dependent" : null]]),
     A.js_dependent_pages ? h("p", {class: "small warning"}, "Many AI crawlers read raw HTML without running JavaScript, so content that only appears after JavaScript may be invisible to them.") : null,
     !A.crawlers.length ? h("p", {class: "small muted"}, A.robots_found === false ? "No robots.txt found, so every crawler is allowed." : "Run a new crawl to see each AI crawler.") : null,
@@ -1467,20 +1576,21 @@ async function renderGeoLocal(main){
       h("span", {class: "muted"}, " (an optional way to state how AI may use your content, e.g. “search=yes, ai-train=no”; honoured voluntarily).")),
     h("p", {class: "small", style: "margin-top:10px"}, h("b", {}, "llms.txt: "), A.llms_txt ? (A.llms_txt.found ? "found." : "not found.") : "not checked yet.",
       h("span", {class: "muted"}, " Google says llms.txt neither helps nor hurts in Google Search; some other AI tools may read it. Optional.")),
-    h("h3", {}, "Pages to improve first"), h("p", {class: "small muted"}, "Lowest readiness. Each missing item is a simple, reader-friendly fix: a question heading, a list or table, a 1–3 sentence direct answer at the top, shorter paragraphs, a visible date."),
+    hImprove, h("p", {class: "small muted"}, "Lowest readiness. Each missing item is a simple, reader-friendly fix: a question heading, a list or table, a 1–3 sentence direct answer at the top, shorter paragraphs, a visible date."),
     table([{label: "Page", cls: "url", render: p => p.title || p.url}, {label: "Readiness", n: 1, render: p => h("b", {class: scoreClass(p.readiness)}, p.readiness)},
       {label: "Missing", render: p => p.missing.map(m => h("span", {class: "pill"}, LABEL[m] || m))}], A.weakest_pages, {onRow: p => pageDrawer(latest.id, p.url), empty: "No pages."}));
 
   const ckKey = `sc_local_ck_${S.pid}`;
+  const schemaTarget = !L.local_schema.length ? "#/issues?code=localbusiness_schema_missing" : (L.schema_gaps || []).length ? "#/issues?code=localbusiness_schema_incomplete" : "#/schema";
   let ticks = {};
   try { ticks = JSON.parse(localStorage.getItem(ckKey) || "{}"); } catch (e) {}
   const localCard = h("div", {class: "card"}, h("h2", {style: "margin-top:0"}, "Local SEO"), h("p", {class: "small muted"}, L.note),
     !L.is_local ? h("p", {}, "This site doesn't look like a local business (no LocalBusiness schema, map link, or phone numbers with service-area or opening-hours wording). If it is one, add those signals and crawl again.") :
     h("div", {},
-      statGrid([["Business type", {"service-area": "Service-area business", storefront: "Storefront", hybrid: "Storefront + service area", unclear: "Unclear"}[L.business_type] || "–"],
-        ["Service city", L.cities.length ? L.cities.slice(0, 3).join(", ") : "not in schema"], ["Pages showing a phone", `${L.pages_with_phone} / ${L.html_pages}`],
-        ["Tap-to-call links", L.tel_links, L.visible_phones.length && !L.tel_links ? "warning" : ""], ["Map / Business Profile link", L.maps_link ? "found" : "none"],
-        ["Opening hours text", L.hours_text ? "found" : "none"]]),
+      statGrid([["Business type", {"service-area": "Service-area business", storefront: "Storefront", hybrid: "Storefront + service area", unclear: "Unclear"}[L.business_type] || "–", "", schemaTarget],
+        ["Service city", L.cities.length ? L.cities.slice(0, 3).join(", ") : "not in schema", "", schemaTarget], ["Pages showing a phone", `${L.pages_with_phone} / ${L.html_pages}`],
+        ["Tap-to-call links", L.tel_links, L.visible_phones.length && !L.tel_links ? "warning" : "", L.visible_phones.length && !L.tel_links ? "#/issues?code=phone_not_clickable" : null],
+        ["Map / Business Profile link", L.maps_link ? "found" : "none"], ["Opening hours text", L.hours_text ? "found" : "none", "", L.schema_gaps && L.schema_gaps.includes("openingHours") ? "#/issues?code=localbusiness_schema_incomplete" : null]]),
       h("p", {class: "small"}, h("b", {}, "Phone numbers on pages: "), L.visible_phones.length ? L.visible_phones.join(", ") : "none found",
         L.schema_phones.length ? h("span", {}, h("b", {}, " · in structured data: "), L.schema_phones.join(", "), L.schema_phones.length > 1 ? h("span", {class: "critical"}, " (more than one)") : null) : null),
       h("p", {class: "small"}, h("b", {}, "LocalBusiness structured data: "), L.local_schema.length ? L.local_schema.map(x => x.types.join("/")).filter((v, i, a) => a.indexOf(v) === i).join(", ") : h("span", {class: "critical"}, "missing"),
@@ -1695,8 +1805,10 @@ async function renderSearchConsole(main){
       if (t === "pages" || t === "queries"){
         const d = await api("GET", `/api/projects/${S.pid}/gsc/performance?dim=${t === "pages" ? "page" : "query"}&days=${days.value}${siteQ()}`);
         const tot = d.rows.reduce((a, r) => [a[0] + r.clicks, a[1] + r.impressions], [0, 0]);
-        body.replaceChildren(h("p", {class: "small muted"}, `${d.start} to ${d.end} · source: Google Search Console`), statGrid([["Clicks", tot[0]], ["Impressions", tot[1]], [t === "pages" ? "Pages" : "Queries", d.rows.length]]),
-          table([{label: t === "pages" ? "Page" : "Query", cls: "url", render: r => r.page || r.query}, {label: "Clicks", n: 1, key: "clicks"}, {label: "Impressions", n: 1, key: "impressions"},
+        const gTable = h("div");
+        body.replaceChildren(h("p", {class: "small muted"}, `${d.start} to ${d.end} · source: Google Search Console`),
+          statGrid([["Clicks", tot[0], "", () => focusEl(gTable)], ["Impressions", tot[1], "", () => focusEl(gTable)], [t === "pages" ? "Pages" : "Queries", d.rows.length, "", () => focusEl(gTable)]]), gTable);
+        gTable.append(table([{label: t === "pages" ? "Page" : "Query", cls: "url", render: r => r.page || r.query}, {label: "Clicks", n: 1, key: "clicks"}, {label: "Impressions", n: 1, key: "impressions"},
             {label: "CTR %", n: 1, key: "ctr"}, {label: "Position", n: 1, key: "position"}], d.rows.slice(0, 500), {onRow: t === "pages" ? (r => { const lc = S.lastCrawl; if (lc) diagnoseDrawer(lc, r.page); }) : null, empty: "No data for this period."}));
       } else if (t === "orphans"){
         body.replaceChildren(g.property ? await orphanView() : h("p", {class: "muted"}, "Orphan pages compare your crawl with the project's default site. Set a default above first."),
@@ -1736,15 +1848,16 @@ async function renderIndexing(main){
   const {latest} = await crawlsInfo();
   if (!latest) return needCrawl(main);
   const d = await api("GET", `/api/crawls/${latest.id}/section/sitemaps`);
-  main.replaceChildren(...header("Indexing & sitemaps", `From crawl #${latest.id}. Google Search Console index data is not connected yet.`),
-    statGrid([["robots.txt", d.robots_found ? "found" : "missing"], ["Sitemap files", d.files.length], ["URLs in sitemaps", d.url_count],
-      ["Listed but not crawled", d.listed_not_crawled.length], ["Crawled, not in sitemap", d.crawled_not_in_sitemap.length]]),
-    h("h2", {}, "Sitemap files"), table([{label: "Sitemap", cls: "url", key: "url"}, {label: "Status", render: r => statusCode(r.status)}, {label: "Type", key: "type"},
+  const hFiles = h("h2", {}, "Sitemap files"), hMissing = h("h2", {}, "Crawled pages missing from sitemaps"), hNotCrawled = h("h2", {}, "Sitemap URLs not crawled"), hRobots = h("h2", {}, "robots.txt");
+  main.replaceChildren(...header("Indexing & sitemaps", `From crawl #${latest.id}. For Google's own index status, use Search Console → Inspect URL.`),
+    statGrid([["robots.txt", d.robots_found ? "found" : "missing", "", () => focusEl(hRobots)], ["Sitemap files", d.files.length, "", () => focusEl(hFiles)], ["URLs in sitemaps", d.url_count, "", () => focusEl(hFiles)],
+      ["Listed but not crawled", d.listed_not_crawled.length, "", () => focusEl(hNotCrawled)], ["Crawled, not in sitemap", d.crawled_not_in_sitemap.length, "", () => focusEl(hMissing)]]),
+    hFiles, table([{label: "Sitemap", cls: "url", key: "url"}, {label: "Status", render: r => statusCode(r.status)}, {label: "Type", key: "type"},
       {label: "Entries", n: 1, key: "urls"}, {label: "Problem", render: r => r.error ? h("span", {class: "critical"}, r.error) : ""}], d.files, {empty: "No XML sitemap found."}),
     h("div", {class: "grid2"},
-      h("div", {}, h("h2", {}, "Crawled pages missing from sitemaps"), table([{label: "URL", cls: "url", render: u => u}], d.crawled_not_in_sitemap, {empty: "None."})),
-      h("div", {}, h("h2", {}, "Sitemap URLs not crawled"), h("p", {class: "small muted"}, "Out of scope, excluded, blocked, or beyond the crawl limit."), table([{label: "URL", cls: "url", render: u => u}], d.listed_not_crawled, {empty: "None."}))),
-    h("h2", {}, "robots.txt"), d.robots_txt ? h("pre", {class: "json"}, d.robots_txt) : h("p", {class: "muted"}, "No robots.txt."),
+      h("div", {}, hMissing, table([{label: "URL", cls: "url", render: u => u}], d.crawled_not_in_sitemap, {empty: "None."})),
+      h("div", {}, hNotCrawled, h("p", {class: "small muted"}, "Out of scope, excluded, blocked, or beyond the crawl limit."), table([{label: "URL", cls: "url", render: u => u}], d.listed_not_crawled, {empty: "None."}))),
+    hRobots, d.robots_txt ? h("pre", {class: "json"}, d.robots_txt) : h("p", {class: "muted"}, "No robots.txt."),
     h("p", {}, h("a", {href: "#/issues?category=technical"}, "See technical & indexability issues →")));
 }
 
@@ -1759,12 +1872,20 @@ async function renderSchema(main){
   const tplOut = h("pre", {class: "json"});
   const loadTpl = async () => { tplOut.textContent = (await api("GET", `/api/schema/template?type=${tplType.value}`)).jsonld; };
   tplType.addEventListener("change", loadTpl);
+  let typeF = null;
+  const sHead = h("h2", {}, "Pages with structured data"), sBox = h("div");
+  const drawS = () => {
+    sHead.textContent = typeF ? `Pages with ${typeF}` : "Pages with structured data";
+    sBox.replaceChildren(typeF ? h("button", {class: "link small", onclick: () => { typeF = null; drawS(); }}, "Show all types") : null,
+      table([{label: "URL", cls: "url", key: "url"}, {label: "Types", render: r => r.items.filter(i => !i.nested).map(i => h("span", {class: "pill"}, i.type))},
+        {label: "Findings", render: r => r.problems.length ? r.problems.map(x => h("div", {class: "small"}, sevBadge(x.severity), " ", x.message)) : h("span", {class: "ok"}, "no problems")}],
+        d.pages.filter(r => !typeF || r.items.some(i => i.type === typeF)).sort((a, b) => b.problems.length - a.problems.length),
+        {onRow: r => pageDrawer(latest.id, r.url), empty: "No structured data found on crawled pages."}));
+  };
+  drawS();
   main.replaceChildren(...header("Structured data", "JSON-LD checked against Schema.org property rules (a compatible checker, not Google's Rich Results Test)."),
-    statGrid([...Object.entries(d.types).map(([t, n]) => [t, n]), ["Pages without JSON-LD", d.pages_without_schema]]),
-    h("h2", {}, "Pages with structured data"),
-    table([{label: "URL", cls: "url", key: "url"}, {label: "Types", render: r => r.items.filter(i => !i.nested).map(i => h("span", {class: "pill"}, i.type))},
-      {label: "Findings", render: r => r.problems.length ? r.problems.map(x => h("div", {class: "small"}, sevBadge(x.severity), " ", x.message)) : h("span", {class: "ok"}, "no problems")}],
-      d.pages.sort((a, b) => b.problems.length - a.problems.length), {onRow: r => pageDrawer(latest.id, r.url), empty: "No structured data found on crawled pages."}),
+    statGrid([...Object.entries(d.types).map(([t, n]) => [t, n, "", () => { typeF = t; drawS(); focusEl(sHead); }]), ["Pages without JSON-LD", d.pages_without_schema]]),
+    sHead, sBox,
     h("div", {class: "card", style: "margin-top:16px"}, h("h3", {}, "JSON-LD template"),
       h("p", {class: "small muted"}, "Copy, then replace every <REPLACE: …> placeholder with real values that match the visible page."),
       h("div", {class: "row"}, tplType, h("button", {onclick: () => navigator.clipboard.writeText(tplOut.textContent).then(() => toast("Copied"))}, "Copy")), tplOut));
@@ -1779,9 +1900,10 @@ async function renderContent(main){
   const tabs = h("div", {class: "tabs"}), body = h("div");
   const show = t => {
     tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-    if (t === "overview") body.replaceChildren(statGrid([["HTML pages", summary.html_pages], ["Avg words / page", summary.avg_words],
-      ["With meta description", summary.pct_with_description + "%"], ["With H1", summary.pct_with_h1 + "%"], ["Avg internal links", summary.avg_internal_links],
-      ["JS-dependent pages", summary.js_dependent_pages], ["Blog articles", (blog || []).length]]),
+    if (t === "overview") body.replaceChildren(statGrid([["HTML pages", summary.html_pages, "", "#/pages"], ["Avg words / page", summary.avg_words, "", "#/issues?code=thin_content"],
+      ["With meta description", summary.pct_with_description + "%", "", summary.pct_with_description < 100 ? "#/issues?code=desc_missing" : "#/pages"],
+      ["With H1", summary.pct_with_h1 + "%", "", summary.pct_with_h1 < 100 ? "#/issues?code=h1_missing" : "#/pages"], ["Avg internal links", summary.avg_internal_links, "", "#/links"],
+      ["JS-dependent pages", summary.js_dependent_pages, "", summary.js_dependent_pages ? "#/issues?code=js_content_dependent" : null], ["Blog articles", (blog || []).length, "", () => show("blog")]]),
       h("h3", {}, "Page types"), h("div", {}, Object.entries(summary.categories || {}).map(([k, v]) => h("span", {class: "pill"}, `${k.replace("_", " ")}: ${v}`))),
       h("p", {}, h("a", {href: "#/issues?category=content"}, "See content issues (thin, duplicate, readability) →")));
     if (t === "blog") body.replaceChildren(h("p", {class: "muted small"}, `${(blog || []).length} blog articles detected from URL patterns, og:type and Article schema. Correct any page type in its page report.`),
@@ -1920,159 +2042,245 @@ async function kwSite(body){
 // ================================================================ competitors
 async function renderCompetitors(main){
   const d = await api("GET", `/api/projects/${S.pid}/competitors`);
-  const out = header("Competitors", "Crawl competitor sites and compare them with yours: scorecard, content gaps, page vs page, and what they change.",
-    h("button", {onclick: () => projectForm(S.project)}, "Edit competitor list"));
-  out.push(h("p", {class: "small muted"}, d.note));
-  if (!d.competitors.length){ out.push(h("div", {class: "card empty"}, "No competitors yet. Click “Edit competitor list” and add competitor domains (e.g. savaari.com).")); return main.replaceChildren(...out); }
-  out.push(h("div", {class: "card"}, h("h3", {}, "Competitor crawls (up to 300 pages each)"), d.competitors.map(c => {
-    const running = c.crawl && c.crawl.state === "running";
-    return h("div", {class: "row", style: "margin-bottom:6px"}, h("b", {}, c.domain),
-      h("span", {class: "muted small"}, c.crawl ? `${c.crawl.state}${running && c.crawl.stats ? ` · ${c.crawl.stats.crawled} pages` : ""}${c.crawl.finished_at ? " · " + fmtTime(c.crawl.finished_at) : ""}` : "not crawled yet"),
-      h("div", {class: "spacer"}), h("button", {disabled: running, onclick: async () => {
-        try { await api("POST", `/api/projects/${S.pid}/competitors/crawl`, {domain: c.domain, max_pages: 300}); toast("Competitor crawl started"); setTimeout(route, 1200); }
-        catch (e){ toast(e.message, true); }
-      }}, running ? "Crawling…" : (c.crawl ? "Re-crawl" : "Crawl")));
-  })));
   const done = d.competitors.filter(c => c.crawl && c.crawl.metrics);
-  if (!d.site || !done.length) {
-    out.push(h("div", {class: "card empty"}, !d.site ? "Crawl your own site first." : "Crawl at least one competitor to compare."));
-    main.replaceChildren(...out);
-    if (d.competitors.some(c => c.crawl && c.crawl.state === "running")) S.poll = setTimeout(route, 4000);
-    return;
-  }
-  const tabs = h("div", {class: "tabs"}), body = h("div");
-  const show = (t, arg) => { tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-    ({score: scorecard, targeting: targetingView, gaps: gapsView, pvp: pageVsPage, changes: changesView})[t](arg); };
-  [["score", "Scorecard"], ["targeting", "Keyword targeting"], ["gaps", "Content gaps"], ["pvp", "Page vs page"], ["changes", "Changes"]].forEach(([t, l]) => tabs.append(h("button", {"data-t": t, onclick: () => show(t)}, l)));
-  out.push(tabs, body);
-  main.replaceChildren(...out);
-  show("score");
-  if (d.competitors.some(c => c.crawl && c.crawl.state === "running")) S.poll = setTimeout(route, 6000);
+  const isRunning = c => c.crawl && c.crawl.state === "running";
+  const crawlOne = dom => api("POST", `/api/projects/${S.pid}/competitors/crawl`, {domain: dom, max_pages: 300});
+  const saveList = async list => { await api("PUT", `/api/projects/${S.pid}`, {competitors: list}); await loadProjects(); };
+  // "https://www.site.com/page?x" -> "www.site.com"; an explicit http:// is kept (sites without https)
+  const cleanDomain = v => { v = v.trim(); const http = /^http:\/\//i.test(v);
+    v = v.replace(/^https?:\/\//i, "").replace(/[/?#].*$/, "").toLowerCase(); return v && http ? "http://" + v : v; };
+  const bare = dom => String(dom).replace(/^https?:\/\//i, "");
+  const out = header("Competitors", "Add the websites you compete with. SiteCrawler checks their pages and shows where you're ahead, where you're behind, and what to do next.");
 
-  // ---- 1. scorecard with winners
-  function scorecard(){
-    const sites = [{name: "Your site", m: d.site.metrics, s: d.site.summary || {}, speed: d.site.speed, mine: true},
-                   ...done.map(c => ({name: c.domain, m: c.crawl.metrics, s: c.crawl.summary || {}, speed: c.speed}))];
-    const cat = k => x => (x.s.categories || {})[k] || 0;
-    const rows = [
-      ["Pages crawled", x => x.m.pages, "high"], ["Health score (SiteCrawler)", x => x.m.avg_score, "high"], ["Avg words per page", x => x.m.avg_words, "high"],
-      ["% pages with a title", x => x.m.pct_titled, "high", "%"], ["% pages with meta description", x => x.s.pct_with_description, "high", "%"],
-      ["% pages with H1", x => x.s.pct_with_h1, "high", "%"], ["Internal links per page", x => x.m.links_per_page, "high"],
-      ["Avg clicks from homepage", x => x.m.avg_click_depth, "low"], ["Pages with no link path", x => x.m.not_linked, "low"], ["Broken pages", x => x.m.broken, "low"],
-      ["Avg server response (ms)", x => x.m.avg_response_ms, "low"], ["Homepage speed score", x => x.speed && x.speed.performance, "high"],
-      ["Homepage LCP", x => x.speed && x.speed.lcp_ms, "low", null, x => x.speed && x.speed.lcp],
-      ["Blog articles", cat("blog_article"), "high"], ["Service pages", cat("service"), "high"], ["Location pages", cat("location"), "high"], ["Product pages", cat("product"), "high"]];
+  // ---- step 1: the competitor list (add, check, remove)
+  const listBox = h("div");
+  const statusText = c => !c.crawl ? ["Not checked yet", "muted"]
+    : isRunning(c) ? [`Checking… ${c.crawl.stats ? c.crawl.stats.crawled + " pages so far" : ""}`, ""]
+    : c.crawl.metrics ? [`Ready · ${c.crawl.metrics.pages} pages · checked ${fmtTime(c.crawl.finished_at)}`, "ok"]
+    : [`Last check ${c.crawl.state}. Try again.`, "warning"];
+  const drawList = list => listBox.replaceChildren(...(list.length ? list.map(c => {
+    const [t, cls] = statusText(c), busy = isRunning(c);
+    return h("div", {class: "comp-row"}, h("b", {class: "url"}, bare(c.domain)), h("span", {class: "small " + cls}, t), h("div", {class: "spacer"}),
+      h("button", {class: "small", disabled: busy, onclick: async () => { try { await crawlOne(c.domain); toast("Checking " + bare(c.domain)); route(); } catch (e){ toast(e.message, true); } }},
+        busy ? "Checking…" : c.crawl ? "Check again" : "Check now"),
+      h("button", {class: "small", "aria-label": "Remove " + c.domain, disabled: busy, onclick: async () => {
+        try { await saveList(d.competitors.filter(x => x.domain !== c.domain).map(x => x.domain)); toast(`Removed ${bare(c.domain)}`); route(); } catch (e){ toast(e.message, true); } }}, "Remove"));
+  }) : [h("p", {class: "muted", style: "margin:0 0 6px"}, "No competitors yet. Add one below, for example the sites that show up next to you on Google.")]));
+  drawList(d.competitors);
+  const addIn = h("input", {type: "text", inputmode: "url", placeholder: "competitor.com", "aria-label": "Competitor website", style: "flex:1 1 260px"});
+  const addForm = h("form", {class: "row", style: "margin-top:12px", onsubmit: async e => {
+    e.preventDefault();
+    const dom = cleanDomain(addIn.value);
+    if (!dom || !/[.:]|localhost/.test(dom.replace(/^http:\/\//, ""))) return toast("Type a website address, for example savaari.com", true);
+    if (d.competitors.some(c => cleanDomain(c.domain) === dom)) return toast(`${dom} is already in your list`, true);
+    try { await saveList([...d.competitors.map(c => c.domain), dom]); await crawlOne(dom); toast(`Added ${bare(dom)}. Checking its pages now (a few minutes).`); route(); }
+    catch (x){ toast(x.message, true); }
+  }}, addIn, h("button", {class: "primary", type: "submit"}, "Add and check"));
+  const checkAll = d.competitors.length > 1 ? h("button", {class: "small", disabled: d.competitors.some(isRunning), onclick: async () => {
+    try { for (const c of d.competitors) await crawlOne(c.domain); toast("Checking all competitors"); route(); } catch (e){ toast(e.message, true); } }}, "Check all again") : null;
+  out.push(h("div", {class: "card"}, h("div", {class: "row"}, h("h3", {style: "margin:0"}, "Your competitors"), h("div", {class: "spacer"}), checkAll),
+    h("p", {class: "small muted", style: "margin:4px 0 10px"}, "Up to 300 pages of each site are checked. Re-check monthly to see what they change."), listBox, addForm));
+
+  // keep the list fresh while checks run, without redrawing the rest of the page
+  const pollList = async () => {
+    if (!d.competitors.some(isRunning)) return;
+    S.poll = setTimeout(async () => {
+      try {
+        const nd = await api("GET", `/api/projects/${S.pid}/competitors`);
+        if (nd.competitors.filter(c => c.crawl && c.crawl.metrics).length !== done.length || !nd.competitors.some(isRunning)) return route();
+        d.competitors = nd.competitors; drawList(d.competitors); pollList();
+      } catch (e){ pollList(); }
+    }, 4000);
+  };
+
+  if (!d.site){
+    out.push(h("div", {class: "card"}, h("h3", {}, "Next: check your own site"), h("p", {class: "muted"}, "To compare, SiteCrawler needs a finished check of your site too."),
+      h("button", {class: "primary", onclick: async () => { try { await api("POST", `/api/projects/${S.pid}/crawl`, {}); location.hash = "#/crawler"; } catch (e){ toast(e.message, true); } }}, "Check my site")));
+  } else if (!done.length && d.competitors.length){
+    out.push(h("div", {class: "card empty"}, d.competitors.some(isRunning) ? "Checking competitor pages… results appear here when the first check finishes." : "Click “Check now” next to a competitor to see the comparison."));
+  }
+  if (!d.site || !done.length){ main.replaceChildren(...out); pollList(); return; }
+
+  // ---- step 2: results, in plain tabs
+  const TABS = [["summary", "Summary"], ["targeting", "Keywords"], ["gaps", "Missing topics"], ["pvp", "Compare two pages"], ["changes", "What they changed"]];
+  const tabs = h("div", {class: "tabs", role: "tablist"}), body = h("div");
+  const show = (t, arg) => { S.compTab = t; tabs.querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.t === t); b.setAttribute("aria-selected", b.dataset.t === t); });
+    ({summary: summaryView, targeting: targetingView, gaps: gapsView, pvp: pageVsPage, changes: changesView})[t](arg); };
+  TABS.forEach(([t, l]) => tabs.append(h("button", {"data-t": t, role: "tab", onclick: () => show(t)}, l)));
+  out.push(tabs, body);
+
+  // ---- side-by-side numbers (shared by the summary and its full table)
+  const sites = [{name: "Your site", m: d.site.metrics, s: d.site.summary || {}, speed: d.site.speed, mine: true},
+                 ...done.map(c => ({name: bare(c.domain), m: c.crawl.metrics, s: c.crawl.summary || {}, speed: c.speed}))];
+  const cat = k => x => (x.s.categories || {})[k] || 0;
+  // [label, value, better ("high"/"low"), suffix, display, used in ahead/behind summary]
+  const ROWS = [
+    ["Pages checked", x => x.m.pages, "high", null, null, false], ["Health score", x => x.m.avg_score, "high", null, null, true], ["Words per page (average)", x => x.m.avg_words, "high", null, null, true],
+    ["Pages with a title", x => x.m.pct_titled, "high", "%", null, true], ["Pages with a meta description", x => x.s.pct_with_description, "high", "%", null, true],
+    ["Pages with an H1 heading", x => x.s.pct_with_h1, "high", "%", null, true], ["Internal links per page", x => x.m.links_per_page, "high", null, null, true],
+    ["Clicks from the homepage (average)", x => x.m.avg_click_depth, "low", null, null, true], ["Pages no link leads to", x => x.m.not_linked, "low", null, null, true], ["Broken pages", x => x.m.broken, "low", null, null, true],
+    ["Server response time (ms)", x => x.m.avg_response_ms, "low", null, null, true], ["Homepage speed score", x => x.speed && x.speed.performance, "high", null, null, true],
+    ["Homepage load time (LCP)", x => x.speed && x.speed.lcp_ms, "low", null, x => x.speed && x.speed.lcp, true],
+    ["Blog articles", cat("blog_article"), "high", null, null, true], ["Service pages", cat("service"), "high", null, null, true], ["Location pages", cat("location"), "high", null, null, true], ["Product pages", cat("product"), "high", null, null, true]];
+  const fmtVal = (r, x) => { const v = r[1](x); return r[4] ? r[4](x) : r[3] ? v + r[3] : v; };
+  const num = v => typeof v === "number" && !isNaN(v);
+  main.replaceChildren(...out);
+  show(TABS.some(([t]) => t === S.compTab) ? S.compTab : "summary");
+  pollList();
+
+  function scoreTable(){
     const head = [{label: "", render: r => h("b", {}, r[0])}, ...sites.map((x, idx) => ({label: x.mine ? "Your site" : short(x.name, 24), render: r => {
-      const vals = sites.map(r[1]);
-      const v = vals[idx];
+      const vals = sites.map(r[1]), v = vals[idx];
       if (v === null || v === undefined || v === "") return h("span", {class: "muted"}, "–");
-      const nums = vals.filter(n => typeof n === "number");
-      const best = r[2] === "high" ? Math.max(...nums) : Math.min(...nums);
-      const worst = r[2] === "high" ? Math.min(...nums) : Math.max(...nums);
-      const shown = r[4] ? r[4](x) : (r[3] ? v + r[3] : v);
-      const win = nums.length > 1 && v === best && best !== worst;
-      const lose = nums.length > 1 && v === worst && best !== worst;
-      return h("span", {class: win ? "ok" : lose && x.mine ? "warning" : ""}, (win ? "✓ " : "") + shown);
+      const nums = vals.filter(num);
+      const best = r[2] === "high" ? Math.max(...nums) : Math.min(...nums), worst = r[2] === "high" ? Math.min(...nums) : Math.max(...nums);
+      const win = nums.length > 1 && v === best && best !== worst, lose = nums.length > 1 && v === worst && best !== worst;
+      return h("span", {class: win ? "ok" : lose && x.mine ? "warning" : ""}, (win ? "✓ " : "") + fmtVal(r, x));
     }}))];
     const mineSchema = new Set(Object.keys(d.site.summary.schema_types || {}));
     const schemaRow = h("tr", {}, h("td", {}, h("b", {}, "Structured data types")), ...sites.map(x => h("td", {}, Object.keys(x.s.schema_types || {}).map(t =>
       h("span", {class: "pill", style: !x.mine && !mineSchema.has(t) ? "border-color:var(--warn);color:var(--warn)" : "", title: !x.mine && !mineSchema.has(t) ? "They have this; you don't" : ""}, t)))));
     const techRow = h("tr", {}, h("td", {}, h("b", {}, "Main technologies")), ...sites.map(x => h("td", {}, (x.m.technologies || []).map(t => h("span", {class: "pill"}, t)))));
-    const tbl = table(head, rows);
+    const tbl = table(head, ROWS);
     tbl.querySelector("tbody").append(schemaRow, techRow);
-    const speedBtn = h("button", {onclick: async () => { try { await api("POST", `/api/projects/${S.pid}/competitors/speed`); toast("Testing homepages…"); poll(); } catch (e){ toast(e.message, true); } }}, "Test homepage speeds");
-    const speedStatus = h("span", {class: "small muted"});
+    const speedStatus = h("span", {class: "small muted"}, "Tests every homepage on mobile.");
     const poll = async () => { const st = await api("GET", `/api/projects/${S.pid}/competitors/speed`);
       if (st.state === "running") { speedStatus.textContent = `Testing ${st.done + 1} of ${st.total}…`; S.poll = setTimeout(poll, 3000); }
       else if (st.state === "done") { toast("Homepage speeds updated"); route(); } };
-    body.replaceChildren(h("p", {class: "small muted"}, "✓ green = best on that row. Amber = your site is behind. Orange pills = structured data a competitor uses that you don't."),
-      tbl, h("div", {class: "row", style: "margin-top:10px"}, speedBtn, speedStatus, h("span", {class: "small muted"}, "Runs a mobile speed test of every homepage (local Lighthouse when installed).")));
+    const speedBtn = h("button", {class: "small", onclick: async () => { try { await api("POST", `/api/projects/${S.pid}/competitors/speed`); toast("Testing homepages…"); poll(); } catch (e){ toast(e.message, true); } }}, "Test homepage speeds");
+    return h("div", {}, h("p", {class: "small muted"}, "✓ green = best on that row. Amber = your site is behind. Orange pills = structured data a competitor uses that you don't. Competitors are capped at 300 checked pages."),
+      tbl, h("div", {class: "row", style: "margin-top:10px"}, speedBtn, speedStatus));
   }
 
-  // ---- keyword targeting: which keywords a site focuses on, and how you compare
+  // ---- summary: ahead / behind / what to do next
+  async function summaryView(){
+    const ahead = [], behind = [];
+    for (const r of ROWS.filter(r => r[5])) {
+      const mine = r[1](sites[0]);
+      const comps = sites.slice(1).map(x => ({x, v: r[1](x)})).filter(o => num(o.v));
+      if (!num(mine) || !comps.length) continue;
+      const better = (a, b) => r[2] === "high" ? a > b : a < b;
+      const top = comps.reduce((a, b) => better(b.v, a.v) ? b : a);
+      if (comps.every(o => better(mine, o.v))) ahead.push(h("li", {}, h("b", {}, r[0]), h("span", {class: "muted"}, ` · you ${fmtVal(r, sites[0])}, ${comps.length > 1 ? "best competitor" : top.x.name} ${fmtVal(r, top.x)}`)));
+      else if (better(top.v, mine)) behind.push(h("li", {}, h("b", {}, r[0]), h("span", {class: "muted"}, ` · you ${fmtVal(r, sites[0])}, ${top.x.name} ${fmtVal(r, top.x)}`)));
+    }
+    const mineSchema = new Set(Object.keys(d.site.summary.schema_types || {}));
+    const theirSchema = [...new Set(sites.slice(1).flatMap(x => Object.keys(x.s.schema_types || {})))].filter(t => !mineSchema.has(t));
+    if (theirSchema.length) behind.push(h("li", {}, h("b", {}, "Structured data"), h("span", {class: "muted"}, " · they use " + theirSchema.slice(0, 5).join(", ") + (theirSchema.length > 5 ? "…" : "") + "; you don't")));
+    const more = (t, label) => h("button", {class: "link small", onclick: () => show(t)}, label + " →");
+    const kwBox = h("div", {class: "muted small"}, "Finding keyword gaps…");
+    const gaps = Object.entries(d.gaps).flatMap(([dom, gs]) => gs.slice(0, 20).map(g => ({...g, dom})));
+    const seen = new Set(), topGaps = gaps.filter(g => !seen.has(g.phrase) && seen.add(g.phrase)).slice(0, 5);
+    const changed = done.filter(c => c.crawl.changes && (c.crawl.changes.new_pages.length || c.crawl.changes.title_changes.length || c.crawl.changes.content_changed));
+    const full = h("details", {class: "card"}, h("summary", {}, h("b", {}, "Full side-by-side comparison")), scoreTable());
+    body.replaceChildren(
+      h("div", {class: "grid2"},
+        h("div", {class: "card"}, h("h3", {class: "ok"}, `✓ Where you're ahead (${ahead.length})`), ahead.length ? h("ul", {class: "plain"}, ahead) : h("p", {class: "muted small"}, "Nothing yet: competitors match or beat you on every measure.")),
+        h("div", {class: "card"}, h("h3", {class: "warning"}, `Where you're behind (${behind.length})`), behind.length ? h("ul", {class: "plain"}, behind) : h("p", {class: "muted small"}, "Nothing: you match or beat every competitor checked."))),
+      h("div", {class: "card"}, h("div", {class: "row"}, h("h3", {style: "margin:0"}, "Keywords to target next"), h("div", {class: "spacer"}), more("targeting", "All keywords")),
+        h("p", {class: "small muted", style: "margin:4px 0 8px"}, "Keywords your competitors build pages around that your site doesn't target yet, best opportunities first."), kwBox),
+      h("div", {class: "card"}, h("div", {class: "row"}, h("h3", {style: "margin:0"}, "Topics they cover that you don't"), h("div", {class: "spacer"}), more("gaps", "All missing topics")),
+        topGaps.length ? h("ul", {class: "plain"}, topGaps.map(g => h("li", {}, h("b", {}, g.phrase), h("span", {class: "muted small"}, ` · ${bare(g.dom)} · ${g.suggestion}`)))) : h("p", {class: "muted small"}, "None found: your pages cover the topics in their titles and headings.")),
+      changed.length ? h("div", {class: "card"}, h("div", {class: "row"}, h("h3", {style: "margin:0"}, "What they changed recently"), h("div", {class: "spacer"}), more("changes", "Details")),
+        h("ul", {class: "plain"}, changed.map(c => { const ch = c.crawl.changes;
+          const n = (k, one, many) => k ? `${k} ${k === 1 ? one : many}` : null;
+          const parts = [n(ch.new_pages.length, "new page", "new pages"), n(ch.removed_pages.length, "removed page", "removed pages"), n(ch.title_changes.length, "title change", "title changes"), n(ch.content_changed, "page with changed text", "pages with changed text")].filter(Boolean);
+          return h("li", {}, h("b", {}, bare(c.domain)), h("span", {class: "muted small"}, " · " + parts.join(", "))); }))) : null,
+      full);
+    try {
+      const t = await api("GET", `/api/projects/${S.pid}/targeting?crawl=${done.length > 1 ? "all" : done[0].crawl.id}`);
+      const top = t.keywords.filter(k => k.you && k.you.status !== "targeted").sort((a, b) => (b.priority || 0) - (a.priority || 0)).slice(0, 6);
+      kwBox.className = "";
+      kwBox.replaceChildren(top.length ? h("ul", {class: "plain"}, top.map(k => {
+        const add = h("button", {class: "small", onclick: async () => { try { await api("POST", `/api/projects/${S.pid}/keywords`, {keywords: [{keyword: k.keyword, intent: k.intent}], list_name: "From competitors"}); add.disabled = true; add.textContent = "Added ✓"; } catch (e){ toast(e.message, true); } }}, "Add to my keywords");
+        return h("li", {class: "row", style: "gap:8px"}, h("b", {}, k.keyword), h("span", {class: "badge " + (k.you.status === "weak" ? "warning" : "critical")}, k.you.status === "weak" ? "you only mention it" : "missing on your site"),
+          h("span", {class: "small muted"}, t.all_competitors ? `${k.competitors} competitor${k.competitors === 1 ? "" : "s"}` : ""), h("div", {class: "spacer"}), add);
+      })) : h("p", {class: "muted small"}, "No gaps: you already target the keywords your competitors focus on."));
+    } catch (e){ kwBox.replaceChildren(e.message); }
+  }
+
+  // ---- keywords: what they target and how you compare
   async function targetingView(){
-    const siteSel = h("select", {"aria-label": "Site to analyse"}, done.length > 1 ? h("option", {value: "all"}, "All competitors (merged)") : null,
-      done.map(c => h("option", {value: c.crawl.id}, c.domain)), h("option", {value: d.site.crawl_id}, "Your site"));
-    const sortSel = h("select", {"aria-label": "Sort"}, h("option", {value: "strength"}, "Strongest targeting first"), h("option", {value: "priority"}, "Priority first (your opportunities)"));
+    const siteSel = h("select", {"aria-label": "Whose keywords"}, done.length > 1 ? h("option", {value: "all"}, "All competitors") : null,
+      done.map(c => h("option", {value: c.crawl.id}, bare(c.domain))), h("option", {value: d.site.crawl_id}, "Your own site"));
     const picked = new Set();
-    const addBtn = h("button", {class: "primary", disabled: true, onclick: async () => {
+    let filt = null, data = null;
+    const addBtn = h("button", {class: "primary", style: "display:none", onclick: async () => {
       const rows = data.keywords.filter(k => picked.has(k.keyword)).map(k => ({keyword: k.keyword, intent: k.intent}));
       try { await api("POST", `/api/projects/${S.pid}/keywords`, {keywords: rows, list_name: "From competitors"}); toast(`${rows.length} keyword(s) added to Keyword research (list “From competitors”)`); picked.clear(); draw(); }
-      catch (e){ toast(e.message, true); } }}, "Add selected to my keywords");
-    const syncAdd = () => { addBtn.disabled = !picked.size; addBtn.textContent = picked.size ? `Add ${picked.size} selected to my keywords` : "Add selected to my keywords"; };
-    const filt = h("select", {"aria-label": "Show"}, [["all", "All keywords"], ["missing", "Gaps: they target, you don't"], ["weak", "You only mention it (weak)"], ["targeted", "You target it too"]].map(([v, t]) => h("option", {value: v}, t)));
-    const q = h("input", {type: "search", placeholder: "Filter keywords"});
-    const box = h("div", {class: "empty"}, "Analysing…");
-    let data = null;
-    const badge = st => h("span", {class: "badge " + (st === "targeted" ? "ok" : st === "weak" ? "warning" : "critical")}, st === "targeted" ? "you target it" : st === "weak" ? "weak" : "missing");
-    const sig = (n, label) => n ? h("span", {class: "pill", title: `${label} on ${n} page(s)`}, `${label}${n > 1 ? " ×" + n : ""}`) : null;
+      catch (e){ toast(e.message, true); } }});
+    const syncAdd = () => { addBtn.style.display = picked.size ? "" : "none"; addBtn.textContent = `Add ${picked.size} to my keywords`; };
+    const q = h("input", {type: "search", placeholder: "Search keywords", "aria-label": "Search keywords"});
+    const chips = h("div", {class: "seg", role: "group", "aria-label": "Show"}), box = h("div", {class: "empty"}, "Working out keywords…");
+    const badge = st => h("span", {class: "badge " + (st === "targeted" ? "ok" : st === "weak" ? "warning" : "critical")}, st === "targeted" ? "you target it" : st === "weak" ? "you only mention it" : "missing");
+    const where = k => [["Title", k.title], ["H1", k.h1], ["URL", k.url], ["Link text", k.anchors], ["Description", k.description], ["H2", k.h2]].filter(x => x[1]).map(([l, n]) => `${l}${n > 1 ? " ×" + n : ""}`).join(", ");
+    const FILTERS = [["missing", "Missing on your site"], ["weak", "You only mention it"], ["targeted", "You target it too"], ["all", "All"]];
+    const drawChips = () => {
+      if (data.is_own_site) return chips.replaceChildren();
+      const count = f => f === "all" ? data.keywords.length : data.keywords.filter(k => k.you.status === f).length;
+      chips.replaceChildren(...FILTERS.map(([f, l]) => h("button", {class: filt === f ? "on" : "", "aria-pressed": filt === f, onclick: () => { filt = f; drawChips(); draw(); }}, l, h("span", {class: "n"}, count(f)))));
+    };
     const draw = () => {
       if (!data) return;
-      const own = data.is_own_site;
+      const own = data.is_own_site, cid = +siteSel.value;
       let rows = data.keywords.filter(k => !q.value || k.keyword.includes(q.value.toLowerCase()));
-      if (!own && filt.value !== "all") rows = rows.filter(k => k.you && k.you.status === filt.value);
-      if (!own && sortSel.value === "priority") rows = [...rows].sort((a, b) => (b.priority || 0) - (a.priority || 0));
+      if (!own && filt !== "all") rows = rows.filter(k => k.you && k.you.status === filt);
+      if (!own && (filt === "missing" || filt === "weak")) rows = [...rows].sort((a, b) => (b.priority || 0) - (a.priority || 0));
       const max = Math.max(1, ...data.keywords.map(k => k.score));
-      const cid = +siteSel.value;
       const cols = [...(own ? [] : [{label: "", render: k => { const cb = h("input", {type: "checkbox", checked: picked.has(k.keyword), "aria-label": "Select " + k.keyword});
           cb.addEventListener("click", e => { e.stopPropagation(); cb.checked ? picked.add(k.keyword) : picked.delete(k.keyword); syncAdd(); }); return cb; }}]),
         {label: "Keyword", render: k => h("div", {}, h("b", {}, k.keyword), k.intent ? h("div", {class: "small muted"}, k.intent) : null)},
-        {label: "Targeting strength", render: k => h("div", {style: "min-width:120px"}, h("div", {class: "bar"}, h("i", {style: `width:${Math.round(100 * k.score / max)}%`})), h("span", {class: "small muted"}, k.score))},
-        {label: "Where it's used", render: k => h("div", {}, sig(k.title, "Title"), sig(k.h1, "H1"), sig(k.url, "URL"), sig(k.anchors, "Link text"), sig(k.description, "Description"), sig(k.h2, "H2"))},
-        {label: "Pages", n: 1, key: "pages"},
-        {label: own ? "Main page" : "Their main page", cls: "url", render: k => k.main_page ? h("button", {class: "link small url", onclick: () => pageDrawer(k.crawl_id || cid, k.main_page.url)}, short(k.main_page.title || k.main_page.url, 46)) : "–"}];
-      if (data.all_competitors) cols.splice(cols.length - 1, 0, {label: "Competitors", n: 1, render: k => h("span", {title: (k.by || []).map(x => x.domain).join(", ")}, k.competitors)});
-      if (!own) cols.push({label: "Your site", render: k => h("div", {}, badge(k.you.status), k.relevance ? h("div", {class: "small muted"}, k.relevance) : null,
-        k.you.main_page ? h("div", {}, h("button", {class: "link small url", onclick: () => pageDrawer(d.site.crawl_id, k.you.main_page.url)}, short(k.you.main_page.title || k.you.main_page.url, 40))) : null,
-        k.you.impressions != null ? h("div", {class: "small muted"}, `Google: ${k.you.impressions} impr. · pos ${k.you.position}`) : null)});
-      if (!own) cols.push({label: "", render: k => k.main_page && k.you.main_page ? h("button", {class: "small", onclick: () => show("pvp", {mine: k.you.main_page.url, comp: done.find(c => c.crawl.id === (k.crawl_id || cid)).domain, theirs: k.main_page.url})}, "Compare pages") : null});
-      const missing = own ? 0 : data.keywords.filter(k => k.you.status === "missing").length;
-      if (!own) cols.push({label: "Priority", n: 1, render: k => k.you.status === "targeted" ? h("span", {class: "muted small"}, "–") : h("b", {}, k.priority)});
+        {label: own ? "How strongly you target it" : "How strongly they target it", render: k => h("div", {style: "min-width:120px", title: `Used in: ${where(k)} · on ${k.pages} page(s)`},
+          h("div", {class: "bar"}, h("i", {style: `width:${Math.round(100 * k.score / max)}%`})), h("span", {class: "small muted"}, `${k.pages} page${k.pages === 1 ? "" : "s"} · ${where(k)}`))}];
+      if (data.all_competitors) cols.push({label: "Competitors", n: 1, render: k => h("span", {title: (k.by || []).map(x => x.domain).join(", ")}, k.competitors)});
+      cols.push({label: own ? "Main page" : "Their page", cls: "url", render: k => k.main_page ? h("button", {class: "link small url", onclick: () => pageDrawer(k.crawl_id || cid, k.main_page.url)}, short(k.main_page.title || k.main_page.url, 40)) : "–"});
+      if (!own) cols.push({label: "Your site", render: k => h("div", {}, badge(k.you.status),
+        k.you.main_page ? h("div", {}, h("button", {class: "link small url", onclick: () => pageDrawer(d.site.crawl_id, k.you.main_page.url)}, short(k.you.main_page.title || k.you.main_page.url, 36))) : null,
+        k.you.impressions != null ? h("div", {class: "small muted"}, `Google: ${k.you.impressions} impr. · pos ${k.you.position}`) : null)},
+        {label: "", render: k => k.main_page && k.you.main_page ? h("button", {class: "small", onclick: () => show("pvp", {mine: k.you.main_page.url, comp: done.find(c => c.crawl.id === (k.crawl_id || cid)).domain, theirs: k.main_page.url})}, "Compare pages") : null});
       syncAdd();
       box.className = "";
-      box.replaceChildren(
-        own ? null : statGrid([["Keywords they target", data.keywords.length], ["You target too", data.keywords.filter(k => k.you.status === "targeted").length],
-          ["Weak on your site", data.keywords.filter(k => k.you.status === "weak").length, "", () => { filt.value = "weak"; draw(); }],
-          ["Missing on your site", missing, missing ? "critical" : "", () => { filt.value = "missing"; draw(); }]]),
-        data.brand_phrases.length ? h("p", {class: "small muted"}, "Left out as brand / site name (in most titles): " + data.brand_phrases.join(", ")) : null,
-        !own && !data.gsc ? h("p", {class: "small muted"}, "Connect Search Console and set this project's default site to see your Google impressions and position for each keyword.") : null,
-        !own ? h("p", {class: "small muted"}, "Priority = targeting strength × number of competitors ÷ effort for you (strengthen a page that mentions it = easy; new page = more work; words not on your site = check you offer this first).") : null,
-        table(cols, rows, {empty: "No keywords match."}),
-        (data.page_keywords || []).length ? h("div", {}, h("h2", {}, own ? "Each of your pages' main keyword" : "Each of their pages' main keyword"),
-          h("p", {class: "small muted"}, "The keyword each page most clearly targets, from its title, H1, URL, link text and headings."),
-          table([{label: "Main keyword", render: r => h("b", {}, r.main_keyword)}, {label: "Found in", render: r => r.where.map(w => h("span", {class: "pill"}, w))},
-            {label: "Page", cls: "url", render: r => h("button", {class: "link small url", onclick: e => { e.stopPropagation(); pageDrawer(cid, r.url); }}, short(r.title || r.url, 60))}], data.page_keywords.slice(0, 200))) : null);
+      const how = h("details", {class: "small muted", style: "margin-top:12px"}, h("summary", {}, "How is this worked out?"),
+        h("p", {}, "A keyword's strength comes from where a site uses it: titles count most, then H1s, URLs, internal link text, descriptions and H2s, plus how many pages use it. It shows what a site optimises for, not what it ranks for."),
+        !own ? h("p", {}, "Missing and weak keywords are sorted by opportunity: how strongly competitors target it, how many do, and how much work it is for you (improving a page that already mentions it is easier than a new page).") : null,
+        data.brand_phrases.length ? h("p", {}, "Left out as brand or site names: " + data.brand_phrases.join(", ")) : null,
+        !own && !data.gsc ? h("p", {}, "Connect Search Console and choose this project's site in Settings to see your Google impressions and position next to each keyword.") : null);
+      const perPage = (data.page_keywords || []).length ? h("details", {class: "card", style: "margin-top:12px"}, h("summary", {}, h("b", {}, own ? "Main keyword of each of your pages" : "Main keyword of each of their pages")),
+        table([{label: "Main keyword", render: r => h("b", {}, r.main_keyword)}, {label: "Found in", render: r => r.where.map(w => h("span", {class: "pill"}, w))},
+          {label: "Page", cls: "url", render: r => h("button", {class: "link small url", onclick: e => { e.stopPropagation(); pageDrawer(cid, r.url); }}, short(r.title || r.url, 60))}], data.page_keywords.slice(0, 200))) : null;
+      box.replaceChildren(table(cols, rows, {empty: filt === "missing" ? "Nothing missing: you target every keyword they focus on." : "No keywords match."}), perPage, how);
     };
     const load = async () => {
-      box.className = "empty"; box.replaceChildren("Analysing…");
-      try { data = await api("GET", `/api/projects/${S.pid}/targeting?crawl=${siteSel.value}`); filt.disabled = data.is_own_site; draw(); }
-      catch (e){ box.className = ""; box.replaceChildren(h("div", {class: "banner warn"}, e.message)); }
+      box.className = "empty"; box.replaceChildren("Working out keywords…");
+      try {
+        data = await api("GET", `/api/projects/${S.pid}/targeting?crawl=${siteSel.value}`);
+        if (!data.is_own_site && (!filt || !data.keywords.some(k => filt === "all" || k.you.status === filt))) filt = FILTERS.map(f => f[0]).find(f => f === "all" || data.keywords.some(k => k.you.status === f));
+        drawChips(); draw();
+      } catch (e){ box.className = ""; box.replaceChildren(h("div", {class: "banner warn"}, e.message)); }
     };
-    siteSel.addEventListener("change", () => { picked.clear(); load(); }); filt.addEventListener("change", draw); q.addEventListener("input", draw); sortSel.addEventListener("change", draw);
-    body.replaceChildren(h("p", {class: "small muted"}, "Which keywords a site deliberately targets, scored from its strongest on-page signals: titles (strongest), H1s, URLs, internal link text, descriptions and H2s, plus how many pages use them. This shows what they optimise for, not what they actually rank for."),
-      h("div", {class: "row", style: "margin-bottom:10px"}, siteSel, filt, sortSel, q, h("div", {class: "spacer"}), addBtn), box);
+    siteSel.addEventListener("change", () => { picked.clear(); load(); }); q.addEventListener("input", draw);
+    body.replaceChildren(h("div", {class: "row", style: "margin-bottom:10px"}, h("label", {class: "small muted"}, "Keywords of ", siteSel), q, h("div", {class: "spacer"}), addBtn), chips, box);
     load();
   }
-
 
   // ---- 2. content gaps with pages
   function gapsView(){
     const doms = Object.keys(d.gaps);
     if (!doms.length) return body.replaceChildren(h("p", {class: "muted"}, "No content gaps yet: crawl a competitor first."));
     let dom = doms[0];
-    const sel = h("select", {"aria-label": "Competitor", onchange: e => { dom = e.target.value; draw(); }}, doms.map(x => h("option", {value: x}, x)));
+    const sel = h("select", {"aria-label": "Competitor", onchange: e => { dom = e.target.value; draw(); }}, doms.map(x => h("option", {value: x}, bare(x))));
     const box = h("div");
     const draw = () => {
       const gaps = d.gaps[dom] || [];
       box.replaceChildren(table([{label: "Topic they cover", render: g => h("b", {}, g.phrase)},
+        {label: "What to do", render: g => h("span", {class: "small " + (g.closest_page && g.closest_page.score >= 2 ? "" : "warning")}, g.suggestion)},
         {label: "Their pages", render: g => g.example_competitor_urls.map(u => h("div", {}, h("button", {class: "link small url", onclick: () => pageDrawer(g.competitor_crawl_id, u)}, short(u.replace(/^https?:\/\/[^/]+/, "") || "/", 50))))},
         {label: "Your closest page", render: g => g.closest_page ? h("button", {class: "link small url", onclick: () => pageDrawer(d.site.crawl_id, g.closest_page.url)}, short(g.closest_page.title || g.closest_page.url, 50)) : h("span", {class: "muted small"}, "none")},
-        {label: "Suggestion", render: g => h("span", {class: "small " + (g.closest_page && g.closest_page.score >= 2 ? "" : "warning")}, g.suggestion)},
         {label: "", render: g => g.closest_page && g.example_competitor_urls[0] ? h("button", {class: "small", onclick: () => show("pvp", {mine: g.closest_page.url, comp: dom, theirs: g.example_competitor_urls[0]})}, "Compare pages") : null}],
         gaps.slice(0, 80), {empty: "No gaps found against this competitor."}));
     };
-    body.replaceChildren(h("p", {class: "small muted"}, "Topics in the competitor's titles and headings that your crawled pages don't cover. Use the closest page to decide whether to improve an existing page or create a new one."),
-      h("div", {class: "row", style: "margin-bottom:10px"}, sel), box);
+    body.replaceChildren(h("p", {class: "small muted"}, "Topics in a competitor's titles and headings that your pages don't cover. If you have a close page, improve it; if not, consider a new page."),
+      doms.length > 1 ? h("div", {class: "row", style: "margin-bottom:10px"}, h("label", {class: "small muted"}, "Competitor ", sel)) : null, box);
     draw();
   }
 
@@ -2080,7 +2288,7 @@ async function renderCompetitors(main){
   async function pageVsPage(pre){
     body.replaceChildren(h("p", {class: "muted"}, "Loading pages…"));
     const mine = (await api("GET", `/api/crawls/${d.site.crawl_id}/pages?kind=page&limit=1000`)).pages.filter(p => p.status >= 200 && p.status < 300 && !p.final_url);
-    const compSel = h("select", {"aria-label": "Competitor"}, done.map(c => h("option", {value: c.domain}, c.domain)));
+    const compSel = h("select", {"aria-label": "Competitor"}, done.map(c => h("option", {value: c.domain}, bare(c.domain))));
     if (pre && pre.comp) compSel.value = pre.comp;
     const mineSel = h("select", {"aria-label": "Your page", style: "max-width:100%"}, mine.map(p => h("option", {value: p.url}, short(p.url.replace(/^https?:\/\/[^/]+/, "") || "/", 70) + (p.title ? " – " + short(p.title, 40) : ""))));
     if (pre && pre.mine) mineSel.value = pre.mine;
@@ -2134,16 +2342,18 @@ async function renderCompetitors(main){
   function changesView(){
     const blocks = done.map(c => {
       const ch = c.crawl.changes;
-      if (!ch) return h("div", {class: "card"}, h("h3", {}, c.domain), h("p", {class: "small muted"}, "Only one crawl so far. Re-crawl later (for example monthly) to see what they changed."));
+      if (!ch) return h("div", {class: "card"}, h("h3", {}, bare(c.domain)), h("p", {class: "small muted"}, "Checked once so far. Click “Check again” later (for example monthly) to see what they changed."));
       const list = (arr, empty) => arr.length ? arr.map(u => h("div", {class: "small url"}, typeof u === "string" ? u : `${u.url}: “${short(String(u.before), 50)}” → “${short(String(u.after), 50)}”`)) : h("p", {class: "small muted"}, empty);
-      return h("div", {class: "card"}, h("h3", {}, `${c.domain}: since crawl #${ch.since_crawl}`),
-        statGrid([["New pages", ch.new_pages.length], ["Removed pages", ch.removed_pages.length], ["Title changes", ch.title_changes.length],
-          ["Pages with changed text", ch.content_changed], ["Structured data changes", ch.structured_data_changes.length]]),
-        h("details", {open: ch.new_pages.length > 0}, h("summary", {}, `New pages (${ch.new_pages.length})`), list(ch.new_pages, "None.")),
-        h("details", {}, h("summary", {}, `Removed pages (${ch.removed_pages.length})`), list(ch.removed_pages, "None.")),
-        h("details", {}, h("summary", {}, `Title changes (${ch.title_changes.length})`), list(ch.title_changes, "None.")),
-        h("details", {}, h("summary", {}, `Structured data changes (${ch.structured_data_changes.length})`), list(ch.structured_data_changes, "None.")),
-        h("details", {}, h("summary", {}, `Big content changes (${ch.word_count_changes.length})`), list(ch.word_count_changes, "None.")));
+      const dNew = h("details", {open: ch.new_pages.length > 0}, h("summary", {}, `New pages (${ch.new_pages.length})`), list(ch.new_pages, "None."));
+      const dRem = h("details", {}, h("summary", {}, `Removed pages (${ch.removed_pages.length})`), list(ch.removed_pages, "None."));
+      const dTit = h("details", {}, h("summary", {}, `Title changes (${ch.title_changes.length})`), list(ch.title_changes, "None."));
+      const dSch = h("details", {}, h("summary", {}, `Structured data changes (${ch.structured_data_changes.length})`), list(ch.structured_data_changes, "None."));
+      const dBig = h("details", {}, h("summary", {}, `Big content changes (${ch.word_count_changes.length})`), list(ch.word_count_changes, "None."));
+      return h("div", {class: "card"}, h("h3", {}, `${bare(c.domain)}: since the previous check`),
+        statGrid([["New pages", ch.new_pages.length, "", () => focusEl(dNew)], ["Removed pages", ch.removed_pages.length, "", () => focusEl(dRem)],
+          ["Title changes", ch.title_changes.length, "", () => focusEl(dTit)], ["Pages with changed text", ch.content_changed, "", () => focusEl(dBig)],
+          ["Structured data changes", ch.structured_data_changes.length, "", () => focusEl(dSch)]]),
+        dNew, dRem, dTit, dSch, dBig);
     });
     body.replaceChildren(h("p", {class: "small muted"}, "Compares each competitor's latest crawl with their previous one: new pages often mean new services, routes or campaigns."), ...blocks);
   }
@@ -2415,12 +2625,10 @@ async function renderHistory(main){
     const block = (title, arr, body) => h("details", {open: false}, h("summary", {}, `${title} (${arr.length})`), arr.length ? body : h("p", {class: "small muted"}, "None."));
     const sug = h("div");
     out.replaceChildren(h("div", {style: "margin-top:12px"},
-      statGrid(Object.entries(d.score_change).filter(([, v]) => v != null).map(([k, v]) => [CAT_LABEL[k] || k, (v > 0 ? "+" : "") + v, v > 0 ? "up" : v < 0 ? "down" : ""]))),
+      statGrid(Object.entries(d.score_change).filter(([, v]) => v != null).map(([k, v]) => [CAT_LABEL[k] || k, (v > 0 ? "+" : "") + v, v > 0 ? "up" : v < 0 ? "down" : "",
+        k === "overall" ? "#/issues" : k === "keywords" ? "#/keywords" : `#/issues?category=${k}`]))),
       h("p", {}, `${d.issues_new} new findings · ${d.issues_resolved} resolved · pages ${d.a.pages} → ${d.b.pages}` + (d.map_mode === "path" ? " · matched by path" : "")),
-      d.drift && d.drift.items.length ? h("div", {class: "card", style: "margin:10px 0"}, h("h3", {style: "margin-top:0"}, "SEO changes by severity"),
-        statGrid([["Critical", d.drift.counts.critical, d.drift.counts.critical ? "critical" : ""], ["Warnings", d.drift.counts.warning, d.drift.counts.warning ? "warning" : ""], ["Info", d.drift.counts.info]]),
-        table([{label: "Severity", render: i => sevBadge(i.severity === "info" ? "observation" : i.severity)}, {label: "Change", key: "change"}, {label: "Page", cls: "url", key: "url"},
-          {label: "Before", render: i => short(String(i.before ?? ""), 60)}, {label: "After", render: i => short(String(i.after ?? ""), 60)}], d.drift.items.slice(0, 200))) : null,
+      d.drift && d.drift.items.length ? driftCard(d.drift) : null,
       block("New URLs", d.added_urls, list(d.added_urls)),
       block("URLs no longer found", d.removed_urls, [list(d.removed_urls), h("button", {style: "margin-top:8px", onclick: () => suggest()}, "Suggest redirects for these URLs"), sug]),
       block("Newly broken", d.new_broken, list(d.new_broken)), block("Fixed (were broken)", d.fixed_broken, list(d.fixed_broken)),
@@ -2433,6 +2641,19 @@ async function renderHistory(main){
       block("Custom extraction changes", d.custom_extraction_changes, table([{label: "URL", cls: "url", key: "url"}, {label: "Rule", key: "rule"},
         {label: "Before", render: x => JSON.stringify(x.before)}, {label: "After", render: x => JSON.stringify(x.after)}], d.custom_extraction_changes.slice(0, 300))),
       h("details", {}, h("summary", {}, "Resolved findings by type"), json(d.issues_resolved_by_code)), h("details", {}, h("summary", {}, "New findings by type"), json(d.issues_new_by_code)));
+    function driftCard(dr){
+      let sev = null;
+      const box = h("div");
+      const draw = () => box.replaceChildren(sev ? h("button", {class: "link small", onclick: () => { sev = null; draw(); }}, "Show all severities") : null,
+        table([{label: "Severity", render: i => sevBadge(i.severity === "info" ? "observation" : i.severity)}, {label: "Change", key: "change"}, {label: "Page", cls: "url", key: "url"},
+          {label: "Before", render: i => short(String(i.before ?? ""), 60)}, {label: "After", render: i => short(String(i.after ?? ""), 60)}],
+          dr.items.filter(i => !sev || i.severity === sev).slice(0, 200), {empty: "None at this severity."}));
+      const pick = v => () => { sev = v; draw(); focusEl(box); };
+      draw();
+      return h("div", {class: "card", style: "margin:10px 0"}, h("h3", {style: "margin-top:0"}, "SEO changes by severity"),
+        statGrid([["Critical", dr.counts.critical, dr.counts.critical ? "critical" : "", pick("critical")], ["Warnings", dr.counts.warning, dr.counts.warning ? "warning" : "", pick("warning")],
+          ["Info", dr.counts.info, "", pick("info")]]), box);
+    }
     async function suggest(){
       sug.replaceChildren(h("p", {class: "muted small"}, "Matching old URLs to new pages…"));
       const m = byPath.checked ? "path" : "url";
